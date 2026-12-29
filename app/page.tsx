@@ -117,10 +117,8 @@ Price: Rs. ${price}`;
           --white: #FEF9F5;
           --lime: #AFFA01;
           --soft: #CFED8A;
-          --charcoal: #1C1C1C;
           --black: #050505;
-          --muted: #A5A5A0;
-          --line: rgba(175,250,1,.22);
+          --line: rgba(175,250,1,.25);
         }
 
         * { box-sizing: border-box; }
@@ -140,7 +138,7 @@ Price: Rs. ${price}`;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          background: rgba(5,5,5,.97);
+          background: #050505;
           border-bottom: 1px solid var(--line);
           position: sticky;
           top: 0;
@@ -189,31 +187,40 @@ Price: Rs. ${price}`;
 
         .mkMobileJoin { display: none; }
 
+        /* HERO WITH MALE GYM WORKOUT PHOTO */
+
         .mkHero {
-          min-height: 690px;
+          min-height: 720px;
           position: relative;
           display: flex;
           align-items: center;
           padding: 90px 9%;
           isolation: isolate;
-          background:
-            radial-gradient(ellipse at 78% 48%, rgba(175,250,1,.13), transparent 34%),
-            linear-gradient(115deg,#050505 0%,#101510 58%,#1c1c1c 100%);
+          background-image:
+            linear-gradient(90deg,
+              rgba(0,0,0,.97) 0%,
+              rgba(0,0,0,.88) 36%,
+              rgba(0,0,0,.48) 72%,
+              rgba(0,0,0,.35) 100%),
+            linear-gradient(0deg,rgba(0,0,0,.55),transparent 55%),
+            url("https://images.unsplash.com/photo-1661439193765-392d81462003?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=85&w=2200");
+
+          background-size: cover;
+          background-position: center 40%;
+          background-repeat: no-repeat;
         }
 
         .mkHero:after {
           content: "";
           position: absolute;
+          inset: 0;
           z-index: -1;
-          right: 8%;
-          top: 12%;
-          bottom: 12%;
-          width: 34%;
-          border: 1px solid rgba(175,250,1,.22);
-          background:
-            repeating-linear-gradient(90deg,transparent 0 34px,rgba(175,250,1,.045) 35px 36px),
-            repeating-linear-gradient(0deg,transparent 0 34px,rgba(175,250,1,.045) 35px 36px);
-          transform: skewY(-7deg);
+          background: linear-gradient(
+            120deg,
+            rgba(175,250,1,.09),
+            transparent 45%
+          );
+          pointer-events: none;
         }
 
         .mkHeroContent {
@@ -236,6 +243,7 @@ Price: Rs. ${price}`;
           letter-spacing: -10px;
           font-weight: 1000;
           margin: 0;
+          text-shadow: 0 5px 30px #000;
         }
 
         .mkHero h1 span {
@@ -251,7 +259,7 @@ Price: Rs. ${price}`;
         }
 
         .mkHeroText {
-          color: #bbb;
+          color: #ddd;
           max-width: 440px;
           font-size: 15px;
           line-height: 1.9;
@@ -277,7 +285,6 @@ Price: Rs. ${price}`;
 
         .mkButton:hover {
           background: var(--soft);
-          border-color: var(--soft);
           transform: translateY(-3px);
         }
 
@@ -350,7 +357,7 @@ Price: Rs. ${price}`;
         }
 
         .mkHeading p {
-          color: var(--muted);
+          color: #aaa;
           font-size: 14px;
           line-height: 1.9;
           max-width: 540px;
@@ -502,7 +509,7 @@ Price: Rs. ${price}`;
           grid-template-columns: 1.2fr .8fr;
           align-items: center;
           gap: 35px;
-          background: linear-gradient(120deg,#111 0%,#1c1c1c 65%,#111 100%);
+          background: linear-gradient(120deg,#111,#1c1c1c,#111);
           border-top: 1px solid var(--line);
           border-bottom: 1px solid var(--line);
         }
@@ -531,10 +538,12 @@ Price: Rs. ${price}`;
 
         .mkMemberAction { justify-self: end; }
 
+        /* FOOTER - NO GIRL PHOTO */
+
         .mkFooter {
-          background: #000;
+          background: #050505;
           border-top: 1px solid var(--line);
-          padding: 32px 8%;
+          padding: 38px 8%;
           display: flex;
           justify-content: space-between;
           align-items: center;
@@ -542,6 +551,13 @@ Price: Rs. ${price}`;
           color: #999;
           font-size: 10px;
           letter-spacing: 1.5px;
+        }
+
+        .mkFooter strong {
+          color: var(--lime);
+          font-size: 21px;
+          display: block;
+          margin-bottom: 7px;
         }
 
         .mkFooter a {
@@ -640,7 +656,12 @@ Price: Rs. ${price}`;
 
         @media(max-width:600px) {
           .mk { padding-bottom: 68px; }
-          .mkHeader { height: 72px; padding: 0 20px; }
+
+          .mkHeader {
+            height: 72px;
+            padding: 0 20px;
+          }
+
           .mkLogo { font-size: 25px; }
           .mkLogo small { font-size: 8px; }
           .mkLinks { display: none; }
@@ -659,26 +680,71 @@ Price: Rs. ${price}`;
           .mkHero {
             min-height: 660px;
             padding: 65px 24px 85px;
+            background-position: 58% center;
+            background-image:
+              linear-gradient(90deg,
+                rgba(0,0,0,.92),
+                rgba(0,0,0,.66) 65%,
+                rgba(0,0,0,.40)),
+              linear-gradient(0deg,rgba(0,0,0,.5),transparent),
+              url("https://images.unsplash.com/photo-1661439193765-392d81462003?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=85&w=1500");
           }
 
-          .mkEyebrow { font-size: 9px; letter-spacing: 3px; line-height: 1.8; }
-          .mkHero h1 { font-size: clamp(76px,19vw,105px); letter-spacing: -6px; }
-          .mkHero h2 { font-size: 11px; letter-spacing: 4px; margin: 28px 0 17px; }
-          .mkHeroText { font-size: 14px; line-height: 1.9; max-width: 310px; }
-          .mkHero:after { right: 5%; width: 42%; opacity: .65; }
-          .mkHeroLabel { right: 15px; bottom: 25px; font-size: 8px; }
+          .mkEyebrow {
+            font-size: 9px;
+            letter-spacing: 3px;
+            line-height: 1.8;
+          }
 
-          .mkStrip { padding: 24px 15px; gap: 8px; }
+          .mkHero h1 {
+            font-size: clamp(76px,19vw,105px);
+            letter-spacing: -6px;
+          }
+
+          .mkHero h2 {
+            font-size: 11px;
+            letter-spacing: 4px;
+            margin: 28px 0 17px;
+          }
+
+          .mkHeroText {
+            font-size: 14px;
+            line-height: 1.9;
+            max-width: 310px;
+          }
+
+          .mkHeroLabel {
+            right: 15px;
+            bottom: 25px;
+            font-size: 8px;
+          }
+
+          .mkStrip {
+            padding: 24px 15px;
+            gap: 8px;
+          }
+
           .mkStripItem { padding-right: 7px; }
           .mkStripItem strong { font-size: 17px; }
-          .mkStripItem span { font-size: 7px; letter-spacing: .5px; line-height: 1.5; }
+
+          .mkStripItem span {
+            font-size: 7px;
+            letter-spacing: .5px;
+            line-height: 1.5;
+          }
 
           .mkSection { padding: 68px 21px; }
           .mkHeading { margin-bottom: 32px; }
-          .mkHeading h2 { font-size: 39px; letter-spacing: -2px; }
+
+          .mkHeading h2 {
+            font-size: 39px;
+            letter-spacing: -2px;
+          }
 
           .mkPlanGrid,
-          .mkServiceGrid { grid-template-columns: 1fr; }
+          .mkServiceGrid {
+            grid-template-columns: 1fr;
+          }
 
           .mkPlan { padding: 26px; }
           .mkPlan h3 { min-height: auto; }
@@ -693,7 +759,7 @@ Price: Rs. ${price}`;
           .mkMemberAction { justify-self: start; }
 
           .mkFooter {
-            padding: 27px 22px;
+            padding: 30px 22px;
             flex-direction: column;
             align-items: flex-start;
             line-height: 1.8;
@@ -753,18 +819,30 @@ Price: Rs. ${price}`;
 
       <section className="mkHero" id="home">
         <div className="mkHeroContent">
-          <p className="mkEyebrow">STRENGTH · FOCUS · PERFORMANCE</p>
+          <p className="mkEyebrow">
+            STRENGTH · FOCUS · PERFORMANCE
+          </p>
+
           <h1>MK <span>GYM.</span></h1>
+
           <h2>MY LIFE. MY STYLE.</h2>
+
           <p className="mkHeroText">
             Build strength. Challenge your limits. Train with purpose.
             Your next level begins with one decision.
           </p>
-          <button className="mkButton" onClick={() => setJoin(true)}>
+
+          <button
+            className="mkButton"
+            onClick={() => setJoin(true)}
+          >
             START YOUR JOURNEY <span>↗</span>
           </button>
         </div>
-        <div className="mkHeroLabel">STRENGTH IS BUILT HERE</div>
+
+        <div className="mkHeroLabel">
+          STRENGTH IS BUILT HERE
+        </div>
       </section>
 
       <section className="mkStrip">
@@ -772,10 +850,12 @@ Price: Rs. ${price}`;
           <strong>01 / TRAIN</strong>
           <span>SHOW UP WITH PURPOSE</span>
         </div>
+
         <div className="mkStripItem">
           <strong>02 / BUILD</strong>
           <span>GET STRONGER EVERY DAY</span>
         </div>
+
         <div className="mkStripItem">
           <strong>03 / ACHIEVE</strong>
           <span>MAKE YOUR PROGRESS COUNT</span>
@@ -798,11 +878,14 @@ Price: Rs. ${price}`;
               <div className="mkPlanTag">
                 MEMBERSHIP / {String(index + 1).padStart(2, "0")}
               </div>
+
               <h3>{p.name}</h3>
+
               <div className="mkPrice">
                 ₹{Number(p.price).toLocaleString("en-IN")}
                 <small> / plan</small>
               </div>
+
               <button
                 onClick={() => {
                   setForm((f) => ({ ...f, plan: p.name }));
@@ -832,11 +915,16 @@ Price: Rs. ${price}`;
               <div className="mkServiceNumber">
                 MK / SERVICE {String(index + 1).padStart(2, "0")}
               </div>
+
               <h3>{s.name}</h3>
               <p>{s.description}</p>
+
               {s.price !== null && s.price !== undefined && (
-                <strong>₹{Number(s.price).toLocaleString("en-IN")}</strong>
+                <strong>
+                  ₹{Number(s.price).toLocaleString("en-IN")}
+                </strong>
               )}
+
               <button onClick={() => askService(s.name)}>
                 ENQUIRE ON WHATSAPP ↗
               </button>
@@ -854,14 +942,23 @@ Price: Rs. ${price}`;
             nutrition records securely through your member account.
           </p>
         </div>
+
         <div className="mkMemberAction">
-          <a href="/login" className="mkButton">MEMBER LOGIN ↗</a>
+          <a href="/login" className="mkButton">
+            MEMBER LOGIN ↗
+          </a>
         </div>
       </section>
 
       <footer className="mkFooter">
-        <div>MK GYM · MY LIFE. MY STYLE.</div>
-        <a href={`https://wa.me/${wa}`}>WHATSAPP: 7300146231 ↗</a>
+        <div>
+          <strong>MK GYM.</strong>
+          MY LIFE. MY STYLE.
+        </div>
+
+        <a href={`https://wa.me/${wa}`}>
+          WHATSAPP: 7300146231 ↗
+        </a>
       </footer>
 
       <nav className="mkBottomNav">
@@ -890,7 +987,9 @@ Price: Rs. ${price}`;
               <input
                 required
                 value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, name: e.target.value })
+                }
                 placeholder="Enter your name"
               />
             </label>
@@ -903,7 +1002,9 @@ Price: Rs. ${price}`;
                 maxLength={10}
                 inputMode="numeric"
                 value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, phone: e.target.value })
+                }
                 placeholder="10-digit mobile number"
               />
             </label>
@@ -913,7 +1014,9 @@ Price: Rs. ${price}`;
               <input
                 required
                 value={form.place}
-                onChange={(e) => setForm({ ...form, place: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, place: e.target.value })
+                }
                 placeholder="Enter your city"
               />
             </label>
@@ -922,15 +1025,22 @@ Price: Rs. ${price}`;
               Select plan
               <select
                 value={form.plan}
-                onChange={(e) => setForm({ ...form, plan: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, plan: e.target.value })
+                }
               >
                 {plans.map((p: any) => (
-                  <option key={p.name} value={p.name}>{p.name}</option>
+                  <option key={p.name} value={p.name}>
+                    {p.name}
+                  </option>
                 ))}
               </select>
             </label>
 
-            <button className="mkButton mkFormSubmit" type="submit">
+            <button
+              className="mkButton mkFormSubmit"
+              type="submit"
+            >
               CONTINUE ON WHATSAPP ↗
             </button>
 
