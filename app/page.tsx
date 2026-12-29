@@ -111,16 +111,19 @@ Price: Rs. ${price}`;
   const visibleServices = services.length ? services : defaultServices;
 
   return (
-    <main className="mk">
+    <main className="mkGreen">
       <style jsx global>{`
         :root {
-          --graphite: #171b22;
-          --deep: #10141a;
-          --steel: #343d49;
-          --silver: #aeb7c2;
-          --ice: #f4f6f8;
-          --muted: #929ba8;
-          --line: rgba(174, 183, 194, 0.2);
+          --mk-bg: #071b14;
+          --mk-dark: #09130f;
+          --mk-card: #102a20;
+          --mk-card2: #163629;
+          --mk-green: #1d4935;
+          --mk-lime: #d9ff35;
+          --mk-yellow: #f5c928;
+          --mk-text: #edf5e9;
+          --mk-muted: #a0b3a5;
+          --mk-line: rgba(217, 255, 53, .19);
         }
 
         * {
@@ -131,17 +134,11 @@ Price: Rs. ${price}`;
           scroll-behavior: smooth;
         }
 
-        body {
-          margin: 0;
-          background: var(--deep);
-          color: var(--ice);
-          font-family: Arial, Helvetica, sans-serif;
-        }
-
-        .mk {
-          background: var(--deep);
-          color: var(--ice);
+        .mkGreen {
           min-height: 100vh;
+          background: var(--mk-bg);
+          color: var(--mk-text);
+          font-family: Arial, Helvetica, sans-serif;
           overflow: hidden;
           padding-bottom: 0;
         }
@@ -152,8 +149,8 @@ Price: Rs. ${price}`;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          background: rgba(16, 20, 26, .97);
-          border-bottom: 1px solid var(--line);
+          background: rgba(7, 27, 20, .97);
+          border-bottom: 1px solid var(--mk-line);
           position: sticky;
           top: 0;
           z-index: 50;
@@ -161,20 +158,20 @@ Price: Rs. ${price}`;
         }
 
         .mkLogo {
-          color: var(--ice);
           text-decoration: none;
-          font-size: 27px;
-          font-weight: 950;
-          letter-spacing: -1.5px;
+          color: var(--mk-text);
+          font-size: 29px;
+          font-weight: 1000;
+          letter-spacing: -2px;
         }
 
         .mkLogo span {
-          color: var(--silver);
+          color: var(--mk-lime);
         }
 
         .mkLogo small {
           display: block;
-          color: var(--muted);
+          color: var(--mk-muted);
           font-size: 9px;
           letter-spacing: 4px;
           margin-top: 4px;
@@ -183,31 +180,31 @@ Price: Rs. ${price}`;
         .mkLinks {
           display: flex;
           align-items: center;
-          gap: 30px;
+          gap: 29px;
         }
 
         .mkLinks a {
-          color: #c3cad2;
           text-decoration: none;
-          font-size: 11px;
-          font-weight: 800;
-          letter-spacing: 1px;
+          color: #c4d3c7;
+          font-size: 10px;
+          font-weight: 900;
+          letter-spacing: 1.2px;
           transition: .2s;
         }
 
         .mkLinks a:hover {
-          color: white;
+          color: var(--mk-lime);
         }
 
-        .mkLinks .mkJoinLink {
-          border: 1px solid var(--silver);
-          padding: 13px 19px;
-          color: var(--ice);
+        .mkLinks .mkHeaderJoin {
+          color: var(--mk-bg);
+          background: var(--mk-lime);
+          padding: 14px 20px;
         }
 
-        .mkLinks .mkJoinLink:hover {
-          background: var(--ice);
-          color: var(--deep);
+        .mkLinks .mkHeaderJoin:hover {
+          background: var(--mk-yellow);
+          color: var(--mk-bg);
         }
 
         .mkMobileJoin {
@@ -221,9 +218,10 @@ Price: Rs. ${price}`;
           align-items: center;
           padding: 90px 9%;
           background:
-            linear-gradient(90deg, rgba(13,17,23,.98) 0%, rgba(13,17,23,.88) 43%, rgba(13,17,23,.20) 100%),
-            url("https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=2000&q=90")
-            center 40% / cover no-repeat;
+            linear-gradient(90deg, rgba(7, 27, 20, .98) 0%, rgba(7, 27, 20, .88) 42%, rgba(7, 27, 20, .25) 100%),
+            linear-gradient(0deg, rgba(7, 27, 20, .6), transparent 50%),
+            url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2000&q=90")
+            center / cover no-repeat;
         }
 
         .mkHeroContent {
@@ -232,234 +230,238 @@ Price: Rs. ${price}`;
           z-index: 2;
         }
 
-        .mkOverline {
-          color: var(--silver);
-          font-size: 11px;
-          font-weight: 800;
+        .mkEyebrow {
+          color: var(--mk-lime);
+          font-size: 10px;
+          font-weight: 900;
           letter-spacing: 5px;
-          margin: 0 0 26px;
-          text-transform: uppercase;
+          margin: 0 0 27px;
         }
 
         .mkHero h1 {
-          font-size: clamp(76px, 11vw, 145px);
-          line-height: .84;
-          letter-spacing: -9px;
-          font-weight: 950;
+          font-size: clamp(80px, 12vw, 150px);
+          line-height: .82;
+          letter-spacing: -10px;
+          font-weight: 1000;
           margin: 0;
+          color: var(--mk-text);
         }
 
         .mkHero h1 span {
           display: block;
-          color: var(--silver);
+          color: var(--mk-lime);
         }
 
         .mkHero h2 {
-          font-size: 15px;
+          color: var(--mk-yellow);
+          font-size: 14px;
           letter-spacing: 7px;
-          color: #d3d9df;
-          margin: 35px 0 20px;
-          font-weight: 700;
+          margin: 36px 0 20px;
+          font-weight: 900;
         }
 
         .mkHeroText {
-          color: #b4bdc8;
+          color: #c0d0c4;
           max-width: 440px;
-          font-size: 16px;
+          font-size: 15px;
           line-height: 1.9;
           margin-bottom: 35px;
         }
 
         .mkButton {
           display: inline-flex;
-          justify-content: center;
           align-items: center;
-          gap: 20px;
-          padding: 18px 29px;
-          background: var(--ice);
-          color: var(--deep);
-          border: 1px solid var(--ice);
-          font-size: 12px;
-          font-weight: 900;
-          letter-spacing: 1.5px;
+          justify-content: center;
+          gap: 18px;
+          padding: 18px 28px;
+          background: var(--mk-lime);
+          border: 1px solid var(--mk-lime);
+          color: var(--mk-bg);
           text-decoration: none;
+          font-size: 11px;
+          font-weight: 1000;
+          letter-spacing: 1.5px;
           cursor: pointer;
           transition: .25s;
         }
 
         .mkButton:hover {
-          background: transparent;
-          color: var(--ice);
+          background: var(--mk-yellow);
+          border-color: var(--mk-yellow);
+          transform: translateY(-3px);
         }
 
         .mkHeroLabel {
           position: absolute;
           right: 5%;
           bottom: 40px;
-          color: #d0d7df;
-          font-size: 10px;
+          color: var(--mk-lime);
+          font-size: 9px;
           letter-spacing: 4px;
           writing-mode: vertical-rl;
         }
 
-        .mkIntro {
-          background: var(--ice);
-          color: var(--graphite);
-          padding: 45px 8%;
+        .mkStrip {
+          background: var(--mk-lime);
+          color: var(--mk-bg);
+          padding: 22px 7%;
           display: grid;
-          grid-template-columns: 1fr 1fr 1fr;
-          gap: 30px;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 20px;
         }
 
-        .mkIntroItem {
-          border-right: 1px solid #d7dce2;
-          padding-right: 25px;
+        .mkStripItem {
+          border-right: 1px solid rgba(7, 27, 20, .22);
+          padding-right: 20px;
         }
 
-        .mkIntroItem:last-child {
+        .mkStripItem:last-child {
           border: 0;
         }
 
-        .mkIntroItem strong {
+        .mkStripItem strong {
           display: block;
-          font-size: 28px;
-          font-weight: 950;
+          font-size: 23px;
+          font-weight: 1000;
           letter-spacing: -1px;
         }
 
-        .mkIntroItem span {
+        .mkStripItem span {
           display: block;
-          color: #687382;
-          margin-top: 8px;
-          font-size: 10px;
-          font-weight: 800;
+          font-size: 9px;
+          font-weight: 900;
           letter-spacing: 2px;
+          margin-top: 6px;
         }
 
         .mkSection {
-          padding: 105px 8%;
-          background: var(--ice);
-          color: var(--graphite);
+          padding: 100px 8%;
+          background: var(--mk-bg);
+          color: var(--mk-text);
         }
 
-        .mkSectionDark {
-          background: var(--graphite);
-          color: var(--ice);
+        .mkSectionAlt {
+          background: #0b2118;
         }
 
         .mkHeading {
           max-width: 700px;
-          margin-bottom: 48px;
+          margin-bottom: 45px;
         }
 
         .mkHeading small {
-          color: #687382;
+          color: var(--mk-lime);
           font-size: 10px;
           font-weight: 900;
           letter-spacing: 4px;
         }
 
-        .mkSectionDark .mkHeading small {
-          color: var(--silver);
-        }
-
         .mkHeading h2 {
-          font-size: clamp(36px, 5vw, 61px);
+          color: var(--mk-text);
+          font-size: clamp(37px, 5vw, 62px);
           line-height: 1;
           letter-spacing: -3px;
-          margin: 17px 0;
-          font-weight: 950;
+          margin: 18px 0;
+          font-weight: 1000;
         }
 
         .mkHeading p {
-          color: #75808e;
-          font-size: 15px;
-          line-height: 1.8;
-          max-width: 530px;
-        }
-
-        .mkSectionDark .mkHeading p {
-          color: #aeb7c2;
+          color: var(--mk-muted);
+          font-size: 14px;
+          line-height: 1.9;
+          max-width: 540px;
         }
 
         .mkPlanGrid {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 18px;
+          gap: 17px;
         }
 
         .mkPlan {
-          background: white;
-          border: 1px solid #dce1e7;
-          padding: 32px;
+          background: linear-gradient(145deg, #153628, #0e241a);
+          border: 1px solid var(--mk-line);
+          padding: 31px;
           position: relative;
           transition: .25s;
+          overflow: hidden;
+        }
+
+        .mkPlan::after {
+          content: "";
+          position: absolute;
+          width: 90px;
+          height: 90px;
+          border-radius: 50%;
+          right: -45px;
+          top: -45px;
+          background: rgba(217, 255, 53, .08);
         }
 
         .mkPlan:hover {
           transform: translateY(-6px);
-          box-shadow: 0 20px 40px rgba(23, 27, 34, .10);
+          border-color: var(--mk-lime);
+          box-shadow: 0 15px 35px rgba(0, 0, 0, .25);
         }
 
         .mkPlanTag {
+          color: var(--mk-lime);
           font-size: 9px;
           letter-spacing: 2px;
           font-weight: 900;
-          color: #77818e;
-          text-transform: uppercase;
         }
 
         .mkPlan h3 {
-          font-size: 20px;
-          margin: 22px 0;
-          min-height: 48px;
-          color: var(--graphite);
+          color: var(--mk-text);
+          font-size: 19px;
+          margin: 24px 0;
+          min-height: 45px;
         }
 
         .mkPrice {
-          font-size: 37px;
-          font-weight: 950;
+          color: var(--mk-yellow);
+          font-size: 38px;
+          font-weight: 1000;
           letter-spacing: -2px;
-          color: var(--graphite);
-          margin-bottom: 25px;
+          margin-bottom: 27px;
         }
 
         .mkPrice small {
-          font-size: 11px;
+          color: var(--mk-muted);
+          font-size: 10px;
           letter-spacing: 0;
           font-weight: 600;
-          color: #8993a0;
         }
 
         .mkPlan button {
           width: 100%;
           padding: 15px;
-          border: 1px solid var(--steel);
-          background: var(--graphite);
-          color: white;
+          background: var(--mk-lime);
+          color: var(--mk-bg);
+          border: 1px solid var(--mk-lime);
           font-size: 10px;
-          font-weight: 900;
+          font-weight: 1000;
           letter-spacing: 1px;
           cursor: pointer;
           transition: .2s;
         }
 
         .mkPlan button:hover {
-          background: white;
-          color: var(--graphite);
+          background: var(--mk-yellow);
+          border-color: var(--mk-yellow);
         }
 
         .mkServiceGrid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 15px;
+          gap: 16px;
         }
 
         .mkService {
-          background: #222a35;
-          border: 1px solid rgba(174,183,194,.16);
+          background: linear-gradient(135deg, #16392a, #0e251b);
+          border: 1px solid rgba(217, 255, 53, .13);
           padding: 32px;
-          min-height: 235px;
+          min-height: 240px;
           display: flex;
           flex-direction: column;
           align-items: flex-start;
@@ -467,43 +469,45 @@ Price: Rs. ${price}`;
         }
 
         .mkService:hover {
-          background: #2b3542;
-          border-color: rgba(174,183,194,.55);
+          border-color: var(--mk-lime);
+          background: #19432f;
+          transform: translateY(-4px);
         }
 
         .mkServiceNumber {
-          color: #8995a4;
-          font-size: 10px;
+          color: var(--mk-yellow);
+          font-size: 9px;
           font-weight: 900;
           letter-spacing: 3px;
           margin-bottom: 23px;
         }
 
         .mkService h3 {
-          font-size: 23px;
+          color: var(--mk-text);
+          font-size: 22px;
           margin: 0 0 12px;
         }
 
         .mkService p {
-          color: #aeb7c2;
-          font-size: 14px;
+          color: var(--mk-muted);
+          font-size: 13px;
           line-height: 1.8;
           flex: 1;
         }
 
         .mkService strong {
-          color: var(--ice);
+          color: var(--mk-lime);
           font-size: 19px;
           margin: 10px 0;
         }
 
         .mkService button {
-          margin-top: 17px;
+          margin-top: 18px;
           background: transparent;
-          color: var(--ice);
-          border: 1px solid #697584;
+          color: var(--mk-lime);
+          border: 1px solid var(--mk-lime);
           padding: 13px 16px;
-          font-size: 10px;
+          font-size: 9px;
           font-weight: 900;
           letter-spacing: 1px;
           cursor: pointer;
@@ -511,39 +515,43 @@ Price: Rs. ${price}`;
         }
 
         .mkService button:hover {
-          background: var(--ice);
-          color: var(--deep);
+          background: var(--mk-lime);
+          color: var(--mk-bg);
         }
 
         .mkMember {
+          padding: 85px 9%;
           display: grid;
           grid-template-columns: 1.2fr .8fr;
           align-items: center;
           gap: 35px;
-          padding: 85px 9%;
           background:
-            linear-gradient(90deg, rgba(16,20,26,.98), rgba(16,20,26,.76)),
+            linear-gradient(90deg, rgba(7, 27, 20, .97), rgba(7, 27, 20, .82)),
             url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1600&q=85")
             center / cover;
+          border-top: 1px solid var(--mk-line);
         }
 
         .mkMember small {
-          color: var(--silver);
+          color: var(--mk-lime);
           font-size: 10px;
           letter-spacing: 4px;
           font-weight: 900;
         }
 
         .mkMember h2 {
-          font-size: clamp(35px, 5vw, 57px);
+          color: var(--mk-text);
+          font-size: clamp(36px, 5vw, 57px);
           letter-spacing: -3px;
           margin: 17px 0;
+          line-height: 1;
         }
 
         .mkMember p {
-          color: #b4bdc8;
-          line-height: 1.8;
+          color: var(--mk-muted);
+          line-height: 1.9;
           max-width: 500px;
+          font-size: 14px;
         }
 
         .mkMemberAction {
@@ -551,20 +559,22 @@ Price: Rs. ${price}`;
         }
 
         .mkFooter {
-          padding: 35px 8%;
-          background: #0b0e13;
+          background: #050e09;
+          border-top: 1px solid var(--mk-line);
+          padding: 32px 8%;
           display: flex;
           justify-content: space-between;
           align-items: center;
           gap: 20px;
-          color: #9ba5b1;
-          font-size: 11px;
-          letter-spacing: 1px;
+          color: var(--mk-muted);
+          font-size: 10px;
+          letter-spacing: 1.5px;
         }
 
         .mkFooter a {
-          color: var(--ice);
+          color: var(--mk-lime);
           text-decoration: none;
+          font-weight: 900;
         }
 
         .mkBottomNav {
@@ -575,34 +585,37 @@ Price: Rs. ${price}`;
           position: fixed;
           inset: 0;
           z-index: 100;
-          background: rgba(5, 8, 12, .85);
+          background: rgba(0, 8, 4, .88);
           display: flex;
           align-items: center;
           justify-content: center;
           padding: 20px;
-          backdrop-filter: blur(9px);
+          backdrop-filter: blur(10px);
           overflow-y: auto;
         }
 
         .mkForm {
-          background: var(--ice);
-          color: var(--graphite);
+          background: #102a20;
+          color: var(--mk-text);
           width: 100%;
           max-width: 460px;
           padding: 35px;
           position: relative;
-          border-top: 5px solid var(--silver);
+          border: 1px solid var(--mk-lime);
+          border-top: 5px solid var(--mk-lime);
           max-height: 92vh;
           overflow-y: auto;
         }
 
         .mkForm h2 {
+          color: var(--mk-lime);
           font-size: 32px;
           margin: 10px 0 25px;
         }
 
         .mkForm label {
           display: block;
+          color: var(--mk-text);
           font-size: 12px;
           font-weight: 800;
           margin: 15px 0;
@@ -614,16 +627,17 @@ Price: Rs. ${price}`;
           width: 100%;
           margin-top: 8px;
           padding: 14px;
-          border: 1px solid #cbd2db;
-          background: white;
-          color: var(--graphite);
+          border: 1px solid #365744;
+          background: #071b14;
+          color: var(--mk-text);
           outline: none;
           font-size: 15px;
+          border-radius: 0;
         }
 
         .mkForm input:focus,
         .mkForm select:focus {
-          border-color: #687382;
+          border-color: var(--mk-lime);
         }
 
         .mkFormSubmit {
@@ -635,9 +649,9 @@ Price: Rs. ${price}`;
           display: block;
           margin-top: 15px;
           text-align: center;
-          color: #718096;
-          font-size: 11px;
-          line-height: 1.6;
+          color: var(--mk-muted);
+          font-size: 10px;
+          line-height: 1.7;
         }
 
         .mkClose {
@@ -646,7 +660,7 @@ Price: Rs. ${price}`;
           right: 15px;
           background: transparent;
           border: 0;
-          color: var(--graphite);
+          color: var(--mk-lime);
           font-size: 30px;
           cursor: pointer;
         }
@@ -657,7 +671,7 @@ Price: Rs. ${price}`;
           }
 
           .mkLinks {
-            gap: 16px;
+            gap: 15px;
           }
 
           .mkLinks a {
@@ -665,7 +679,7 @@ Price: Rs. ${price}`;
           }
 
           .mkHero {
-            min-height: 660px;
+            min-height: 650px;
             padding: 80px 7%;
           }
 
@@ -675,7 +689,7 @@ Price: Rs. ${price}`;
         }
 
         @media(max-width: 600px) {
-          .mk {
+          .mkGreen {
             padding-bottom: 68px;
           }
 
@@ -685,7 +699,7 @@ Price: Rs. ${price}`;
           }
 
           .mkLogo {
-            font-size: 24px;
+            font-size: 25px;
           }
 
           .mkLogo small {
@@ -698,41 +712,40 @@ Price: Rs. ${price}`;
 
           .mkMobileJoin {
             display: block;
-            color: var(--ice);
-            border: 1px solid var(--silver);
-            padding: 11px 14px;
-            font-size: 10px;
-            font-weight: 900;
+            color: var(--mk-bg);
+            background: var(--mk-lime);
+            padding: 12px 15px;
             text-decoration: none;
+            font-size: 10px;
+            font-weight: 1000;
             letter-spacing: 1px;
           }
 
           .mkHero {
-            min-height: 690px;
+            min-height: 680px;
             padding: 65px 24px 85px;
-            align-items: center;
             background:
-              linear-gradient(90deg, rgba(13,17,23,.93), rgba(13,17,23,.55)),
-              linear-gradient(0deg, rgba(13,17,23,.55), transparent),
-              url("https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1000&q=85")
+              linear-gradient(90deg, rgba(7, 27, 20, .94), rgba(7, 27, 20, .52)),
+              linear-gradient(0deg, rgba(7, 27, 20, .65), transparent),
+              url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1000&q=85")
               58% center / cover no-repeat;
           }
 
-          .mkOverline {
+          .mkEyebrow {
             font-size: 9px;
             letter-spacing: 3px;
             line-height: 1.8;
           }
 
           .mkHero h1 {
-            font-size: clamp(75px, 19vw, 105px);
+            font-size: clamp(76px, 19vw, 105px);
             letter-spacing: -6px;
           }
 
           .mkHero h2 {
-            font-size: 12px;
+            font-size: 11px;
             letter-spacing: 4px;
-            margin: 28px 0 16px;
+            margin: 28px 0 17px;
           }
 
           .mkHeroText {
@@ -747,26 +760,27 @@ Price: Rs. ${price}`;
             font-size: 8px;
           }
 
-          .mkIntro {
-            padding: 28px 17px;
+          .mkStrip {
+            padding: 25px 15px;
             gap: 8px;
           }
 
-          .mkIntroItem {
+          .mkStripItem {
             padding-right: 7px;
           }
 
-          .mkIntroItem strong {
-            font-size: 21px;
+          .mkStripItem strong {
+            font-size: 17px;
           }
 
-          .mkIntroItem span {
+          .mkStripItem span {
             font-size: 7px;
-            letter-spacing: .8px;
+            letter-spacing: .5px;
+            line-height: 1.5;
           }
 
           .mkSection {
-            padding: 68px 22px;
+            padding: 68px 21px;
           }
 
           .mkHeading {
@@ -780,11 +794,11 @@ Price: Rs. ${price}`;
 
           .mkPlanGrid {
             grid-template-columns: 1fr;
-            gap: 12px;
+            gap: 13px;
           }
 
           .mkPlan {
-            padding: 25px;
+            padding: 26px;
           }
 
           .mkPlan h3 {
@@ -813,7 +827,7 @@ Price: Rs. ${price}`;
             padding: 27px 22px;
             flex-direction: column;
             align-items: flex-start;
-            line-height: 1.7;
+            line-height: 1.8;
           }
 
           .mkBottomNav {
@@ -825,8 +839,8 @@ Price: Rs. ${price}`;
             height: 68px;
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            background: #10141a;
-            border-top: 1px solid rgba(174,183,194,.25);
+            background: #071b14;
+            border-top: 1px solid var(--mk-line);
             padding-bottom: env(safe-area-inset-bottom);
           }
 
@@ -836,14 +850,14 @@ Price: Rs. ${price}`;
             justify-content: center;
             align-items: center;
             gap: 4px;
-            color: #c0c8d1;
+            color: #b7c9bb;
             text-decoration: none;
             font-size: 9px;
-            font-weight: 700;
+            font-weight: 800;
           }
 
           .mkBottomNav span {
-            color: var(--silver);
+            color: var(--mk-lime);
             font-size: 19px;
           }
 
@@ -864,15 +878,17 @@ Price: Rs. ${price}`;
           <a href="#membership">MEMBERSHIP</a>
           <a href="#services">SERVICES</a>
           <a href="/login">MEMBER LOGIN</a>
-          <a href="#membership" className="mkJoinLink">JOIN NOW ↗</a>
+          <a href="#membership" className="mkHeaderJoin">JOIN NOW ↗</a>
         </nav>
 
-        <a href="#membership" className="mkMobileJoin">JOIN NOW ↗</a>
+        <a href="#membership" className="mkMobileJoin">
+          JOIN NOW ↗
+        </a>
       </header>
 
       <section className="mkHero" id="home">
         <div className="mkHeroContent">
-          <p className="mkOverline">STRENGTH · FOCUS · PERFORMANCE</p>
+          <p className="mkEyebrow">STRENGTH · FOCUS · PERFORMANCE</p>
           <h1>MK <span>GYM.</span></h1>
           <h2>MY LIFE. MY STYLE.</h2>
           <p className="mkHeroText">
@@ -886,16 +902,16 @@ Price: Rs. ${price}`;
         <div className="mkHeroLabel">STRENGTH IS BUILT HERE</div>
       </section>
 
-      <section className="mkIntro">
-        <div className="mkIntroItem">
+      <section className="mkStrip">
+        <div className="mkStripItem">
           <strong>01 / TRAIN</strong>
           <span>SHOW UP WITH PURPOSE</span>
         </div>
-        <div className="mkIntroItem">
+        <div className="mkStripItem">
           <strong>02 / BUILD</strong>
           <span>GET STRONGER EVERY DAY</span>
         </div>
-        <div className="mkIntroItem">
+        <div className="mkStripItem">
           <strong>03 / ACHIEVE</strong>
           <span>MAKE YOUR PROGRESS COUNT</span>
         </div>
@@ -935,7 +951,7 @@ Price: Rs. ${price}`;
         </div>
       </section>
 
-      <section className="mkSection mkSectionDark" id="services">
+      <section className="mkSection mkSectionAlt" id="services">
         <div className="mkHeading">
           <small>TRAINING / 02</small>
           <h2>BUILT FOR YOUR GOALS.</h2>
@@ -1003,7 +1019,7 @@ Price: Rs. ${price}`;
               ×
             </button>
 
-            <p className="mkOverline">MEMBERSHIP ENQUIRY</p>
+            <p className="mkEyebrow">MEMBERSHIP ENQUIRY</p>
             <h2>JOIN MK GYM.</h2>
 
             <label>
