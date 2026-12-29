@@ -1,17 +1,18 @@
-
 import { NextResponse } from "next/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase-server";
 
 export async function POST(request: Request) {
   try {
-    // Verify logged-in gym owner or staff
+    // Verify logged-in owner or staff
     const sb = await createClient();
+
     const {
       data: { user },
+      error: authCheckError,
     } = await sb.auth.getUser();
 
-    if (!user) {
+    if (authCheckError || !user) {
       return NextResponse.json(
         { error: "Please login first." },
         { status: 401 }
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const memberId = String(body.memberId || "").trim();
+    const memberId = String(body.member_id || "").trim();
 
     if (!memberId) {
       return NextResponse.json(
@@ -62,102 +63,111 @@ export async function POST(request: Request) {
       },
     });
 
-    // Find the member and linked login account
+    // Find the member and its login account
     const { data: member, error: memberError } = await admin
       .from("members")
-      .select("id, full_name, auth_user_id")
+      .select("id, auth_user_id, full_name")
       .eq("id", memberId)
       .maybeSingle();
 
     if (memberError) {
       return NextResponse.json(
         { error: memberError.message },
-        { status: 400 }
+        { status: 500 }
       );
     }
 
     if (!member) {
       return NextResponse.json(
-        { error: "Member not found. Refresh the page and try again." },
+        { error: "Member not found. It may already be deleted." },
         { status: 404 }
       );
     }
 
-    // Never permanently delete members with financial or activity history
-    const historyChecks = await Promise.all([
-      admin
-        .from("payments")
-        .select("id", { count: "exact", head: true })
-        .eq("member_id", memberId),
+    // Do not permanently delete members with payment history
+    const { data: paymentRows, error: paymentError } = await admin
+      .from("payments")
+      .select("id")
+      .eq("member_id", memberId)
+      .limit(1);
 
-      admin
-        .from("attendance")
-        .select("id", { count: "exact", head: true })
-        .eq("member_id", memberId),
-
-      admin
-        .from("consumption")
-        .select("id", { count: "exact", head: true })
-        .eq("member_id", memberId),
-    ]);
-
-    const historyError = historyChecks.find((result) => result.error);
-
-    if (historyError?.error) {
+    if (paymentError) {
       return NextResponse.json(
-        {
-          error:
-            "Could not verify member history. Nothing was deleted. " +
-            historyError.error.message,
-        },
+        { error: `Could not check payment history: ${paymentError.message}` },
         { status: 500 }
       );
     }
 
-    const hasHistory = historyChecks.some(
-      (result) => (result.count || 0) > 0
-    );
+    // Do not permanently delete members with attendance history
+    const { data: attendanceRows, error: attendanceError } = await admin
+      .from("attendance")
+      .select("id")
+      .eq("member_id", memberId)
+      .limit(1);
+
+    if (attendanceError) {
+      return NextResponse.json(
+        { error: `Could not check attendance history: ${attendanceError.message}` },
+        { status: 500 }
+      );
+    }
+
+    // Do not permanently delete members with consumption history
+    const { data: consumptionRows, error: consumptionError } = await admin
+      .from("consumption")
+      .select("id")
+      .eq("member_id", memberId)
+      .limit(1);
+
+    if (consumptionError) {
+      return NextResponse.json(
+        { error: `Could not check consumption history: ${consumptionError.message}` },
+        { status: 500 }
+      );
+    }
+
+    const hasHistory =
+      (paymentRows?.length || 0) > 0 ||
+      (attendanceRows?.length || 0) > 0 ||
+      (consumptionRows?.length || 0) > 0;
 
     if (hasHistory) {
       return NextResponse.json(
         {
           error:
-            "Permanent deletion blocked. This member has payment, attendance, or consumption history. Use Remove instead to preserve gym records.",
+            "This member has payment, attendance or consumption history. Permanent deletion is blocked. Use Remove instead to keep the records safe.",
         },
         { status: 409 }
       );
     }
 
-    // Delete linked login account first.
-    // profiles will be removed by its auth.users ON DELETE CASCADE rule.
+    // Delete the Auth login account first.
+    // The profiles row will be removed by its auth.users foreign key.
+    // members.auth_user_id is configured with ON DELETE SET NULL.
     if (member.auth_user_id) {
-      const { error: authDeleteError } =
+      const { error: deleteUserError } =
         await admin.auth.admin.deleteUser(member.auth_user_id);
 
-      if (authDeleteError) {
+      if (deleteUserError) {
         return NextResponse.json(
-          {
-            error:
-              "Could not delete the member login account. Member record was not deleted. " +
-              authDeleteError.message,
-          },
-          { status: 500 }
+          { error: `Could not delete member login: ${deleteUserError.message}` },
+          { status: 400 }
         );
       }
     }
 
-    // auth_user_id becomes null through ON DELETE SET NULL.
-    const { error: deleteError } = await admin
+    // Delete the member record after the login account is removed
+    const { error: deleteMemberError } = await admin
       .from("members")
       .delete()
       .eq("id", memberId);
 
-    if (deleteError) {
+    if (deleteMemberError) {
       return NextResponse.json(
         {
           error:
-            "Login account was deleted, but the member record could not be deleted. Please contact your database administrator. " +
-            deleteError.message,
+            "Member login was deleted, but the member record could not be deleted. Please retry. " +
+            deleteMemberError.message,
         },
         { status: 500 }
       );
@@ -165,7 +175,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: `${member.full_name} was permanently deleted.`,
+      message: `${member.full_name} has been permanently deleted.`,
     });
   } catch {
     return NextResponse.json(
