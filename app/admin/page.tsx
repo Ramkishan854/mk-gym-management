@@ -25,7 +25,7 @@ export default function Admin(){
    sb.from("payments").select("*,members(full_name)").order("paid_at",{ascending:false}).limit(100),
    sb.from("consumption").select("*,members(full_name)").order("consumed_at",{ascending:false}).limit(100)
   ]);
-  setMembers(m||[]);setInventory(i||[]);setServices(s||[]);setAttendance(a||[]);setPayments(p||[]);setConsumption(c||[]);setLoading(false);
+  setMembers(m.data ?? []);setInventory(i.data ?? []);setServices(s.data ?? []);setAttendance(a.data ?? []);setPayments(p.data ?? []);setConsumption(c.data ?? []);setLoading(false);
  }
  useEffect(()=>{load()},[]);
  async function logout(){await sb.auth.signOut();location.href="/";}
