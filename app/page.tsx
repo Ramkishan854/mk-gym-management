@@ -61,12 +61,12 @@ export default function Home() {
     const price =
       plans.find((p) => p.name === form.plan)?.price ?? "Confirm at gym";
 
-    const message = `MK GYM Admission Enquiry
+    const message = `MK GYM ADMISSION ENQUIRY
 Name: ${form.name}
 Mobile: ${form.phone}
 Place: ${form.place}
 Plan: ${form.plan}
-Price: ₹${price}`;
+Price: Rs. ${price}`;
 
     window.open(
       `https://wa.me/${wa}?text=${encodeURIComponent(message)}`,
@@ -76,7 +76,7 @@ Price: ₹${price}`;
   }
 
   function askService(name: string) {
-    const message = `Hello MK GYM, I want details about: ${name}. Please contact me.`;
+    const message = `Hello MK GYM, I want details about ${name}. Please contact me.`;
 
     window.open(
       `https://wa.me/${wa}?text=${encodeURIComponent(message)}`,
@@ -88,7 +88,7 @@ Price: ₹${price}`;
   const defaultServices = [
     {
       name: "Personal Training",
-      description: "Personalised fitness guidance and expert support.",
+      description: "Personalised fitness guidance and professional training support.",
       price: null,
     },
     {
@@ -98,12 +98,12 @@ Price: ₹${price}`;
     },
     {
       name: "Pintola Oats",
-      description: "Nutrition and gym essentials.",
+      description: "Nutrition essentials for your fitness journey.",
       price: 520,
     },
     {
       name: "Creatine",
-      description: "Ask about available brands and pack sizes.",
+      description: "Ask us about available brands and pack sizes.",
       price: 530,
     },
   ];
@@ -111,16 +111,16 @@ Price: ₹${price}`;
   const visibleServices = services.length ? services : defaultServices;
 
   return (
-    <main className="mkSite">
+    <main className="mk">
       <style jsx global>{`
         :root {
-          --mk-navy: #101c2c;
-          --mk-navy-deep: #0b1421;
-          --mk-gold: #c6a66b;
-          --mk-gold-light: #e1c995;
-          --mk-ivory: #f3efe6;
-          --mk-grey: #718096;
-          --mk-white: #ffffff;
+          --graphite: #171b22;
+          --deep: #10141a;
+          --steel: #343d49;
+          --silver: #aeb7c2;
+          --ice: #f4f6f8;
+          --muted: #929ba8;
+          --line: rgba(174, 183, 194, 0.2);
         }
 
         * {
@@ -133,405 +133,437 @@ Price: ₹${price}`;
 
         body {
           margin: 0;
-          background: var(--mk-navy);
-          color: var(--mk-ivory);
+          background: var(--deep);
+          color: var(--ice);
           font-family: Arial, Helvetica, sans-serif;
         }
 
-        .mkSite {
-          background: var(--mk-navy);
-          color: var(--mk-ivory);
+        .mk {
+          background: var(--deep);
+          color: var(--ice);
           min-height: 100vh;
           overflow: hidden;
           padding-bottom: 0;
         }
 
         .mkHeader {
-          height: 88px;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
+          height: 82px;
           padding: 0 7%;
-          background: rgba(16, 28, 44, 0.97);
-          border-bottom: 1px solid rgba(198, 166, 107, 0.25);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          background: rgba(16, 20, 26, .97);
+          border-bottom: 1px solid var(--line);
           position: sticky;
           top: 0;
-          z-index: 30;
-          backdrop-filter: blur(16px);
+          z-index: 50;
+          backdrop-filter: blur(15px);
         }
 
-        .mkBrand {
-          color: var(--mk-ivory);
+        .mkLogo {
+          color: var(--ice);
           text-decoration: none;
-          font-size: 29px;
-          font-weight: 900;
+          font-size: 27px;
+          font-weight: 950;
           letter-spacing: -1.5px;
         }
 
-        .mkBrand span {
-          color: var(--mk-gold);
+        .mkLogo span {
+          color: var(--silver);
         }
 
-        .mkBrand small {
+        .mkLogo small {
           display: block;
-          color: var(--mk-gold);
-          font-size: 10px;
-          letter-spacing: 5px;
-          margin-top: 5px;
-          font-weight: 700;
+          color: var(--muted);
+          font-size: 9px;
+          letter-spacing: 4px;
+          margin-top: 4px;
         }
 
-        .mkNavLinks {
+        .mkLinks {
           display: flex;
           align-items: center;
-          gap: 34px;
+          gap: 30px;
         }
 
-        .mkNavLinks a {
-          color: #d5d9df;
+        .mkLinks a {
+          color: #c3cad2;
           text-decoration: none;
-          font-size: 12px;
-          font-weight: 700;
+          font-size: 11px;
+          font-weight: 800;
           letter-spacing: 1px;
-          transition: color 0.2s;
+          transition: .2s;
         }
 
-        .mkNavLinks a:hover {
-          color: var(--mk-gold);
+        .mkLinks a:hover {
+          color: white;
         }
 
-        .mkHeaderJoin {
-          border: 1px solid var(--mk-gold);
-          color: var(--mk-gold) !important;
-          padding: 14px 22px;
-          border-radius: 3px;
+        .mkLinks .mkJoinLink {
+          border: 1px solid var(--silver);
+          padding: 13px 19px;
+          color: var(--ice);
         }
 
-        .mkHeaderJoin:hover {
-          background: var(--mk-gold);
-          color: var(--mk-navy) !important;
+        .mkLinks .mkJoinLink:hover {
+          background: var(--ice);
+          color: var(--deep);
+        }
+
+        .mkMobileJoin {
+          display: none;
         }
 
         .mkHero {
-          min-height: 690px;
+          min-height: 720px;
           position: relative;
           display: flex;
           align-items: center;
           padding: 90px 9%;
           background:
-            linear-gradient(90deg, rgba(9, 18, 30, 0.96) 0%, rgba(9, 18, 30, 0.82) 48%, rgba(9, 18, 30, 0.25) 100%),
-            linear-gradient(0deg, rgba(16, 28, 44, 0.5), transparent 45%),
-            url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2000&q=90")
-            center 48% / cover no-repeat;
-          border-bottom: 1px solid rgba(198, 166, 107, 0.25);
+            linear-gradient(90deg, rgba(13,17,23,.98) 0%, rgba(13,17,23,.88) 43%, rgba(13,17,23,.20) 100%),
+            url("https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=2000&q=90")
+            center 40% / cover no-repeat;
         }
 
         .mkHeroContent {
-          max-width: 760px;
+          max-width: 700px;
           position: relative;
           z-index: 2;
         }
 
-        .mkEyebrow {
-          color: var(--mk-gold);
-          font-size: 12px;
+        .mkOverline {
+          color: var(--silver);
+          font-size: 11px;
           font-weight: 800;
           letter-spacing: 5px;
+          margin: 0 0 26px;
           text-transform: uppercase;
-          margin: 0 0 24px;
         }
 
         .mkHero h1 {
-          font-size: clamp(65px, 10vw, 125px);
-          line-height: 0.95;
-          letter-spacing: -7px;
+          font-size: clamp(76px, 11vw, 145px);
+          line-height: .84;
+          letter-spacing: -9px;
+          font-weight: 950;
           margin: 0;
-          color: var(--mk-ivory);
-          font-weight: 900;
         }
 
         .mkHero h1 span {
-          color: var(--mk-gold);
+          display: block;
+          color: var(--silver);
         }
 
         .mkHero h2 {
-          font-size: clamp(19px, 3vw, 30px);
+          font-size: 15px;
           letter-spacing: 7px;
-          margin: 26px 0;
-          color: var(--mk-ivory);
+          color: #d3d9df;
+          margin: 35px 0 20px;
+          font-weight: 700;
         }
 
         .mkHeroText {
-          max-width: 530px;
-          font-size: 18px;
+          color: #b4bdc8;
+          max-width: 440px;
+          font-size: 16px;
           line-height: 1.9;
-          color: #d4d9e0;
-          margin-bottom: 34px;
+          margin-bottom: 35px;
         }
 
-        .mkGoldBtn {
+        .mkButton {
           display: inline-flex;
           justify-content: center;
           align-items: center;
-          gap: 16px;
-          border: 0;
-          border-radius: 3px;
-          background: linear-gradient(135deg, #e1c995, #b99250);
-          color: #101c2c;
-          padding: 19px 32px;
-          font-size: 14px;
+          gap: 20px;
+          padding: 18px 29px;
+          background: var(--ice);
+          color: var(--deep);
+          border: 1px solid var(--ice);
+          font-size: 12px;
           font-weight: 900;
-          letter-spacing: 1px;
-          cursor: pointer;
+          letter-spacing: 1.5px;
           text-decoration: none;
-          transition: transform 0.2s, box-shadow 0.2s;
+          cursor: pointer;
+          transition: .25s;
         }
 
-        .mkGoldBtn:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 12px 30px rgba(198, 166, 107, 0.25);
+        .mkButton:hover {
+          background: transparent;
+          color: var(--ice);
         }
 
-        .mkHeroTag {
+        .mkHeroLabel {
           position: absolute;
           right: 5%;
-          bottom: 45px;
-          writing-mode: vertical-rl;
-          color: var(--mk-gold);
+          bottom: 40px;
+          color: #d0d7df;
           font-size: 10px;
-          letter-spacing: 5px;
-          font-weight: 800;
+          letter-spacing: 4px;
+          writing-mode: vertical-rl;
         }
 
-        .mkStats {
+        .mkIntro {
+          background: var(--ice);
+          color: var(--graphite);
+          padding: 45px 8%;
           display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          background: #142338;
-          border-bottom: 1px solid rgba(198, 166, 107, 0.2);
-          padding: 32px 8%;
+          grid-template-columns: 1fr 1fr 1fr;
+          gap: 30px;
         }
 
-        .mkStat {
-          text-align: center;
-          padding: 10px;
-          border-right: 1px solid rgba(198, 166, 107, 0.22);
+        .mkIntroItem {
+          border-right: 1px solid #d7dce2;
+          padding-right: 25px;
         }
 
-        .mkStat:last-child {
+        .mkIntroItem:last-child {
           border: 0;
         }
 
-        .mkStat strong {
+        .mkIntroItem strong {
           display: block;
-          color: var(--mk-gold);
-          font-size: 29px;
-          font-weight: 900;
+          font-size: 28px;
+          font-weight: 950;
+          letter-spacing: -1px;
         }
 
-        .mkStat span {
+        .mkIntroItem span {
           display: block;
-          color: #b7c0cb;
-          font-size: 11px;
-          letter-spacing: 2px;
+          color: #687382;
           margin-top: 8px;
-          text-transform: uppercase;
+          font-size: 10px;
+          font-weight: 800;
+          letter-spacing: 2px;
         }
 
         .mkSection {
-          padding: 100px 8%;
-          background: var(--mk-ivory);
-          color: var(--mk-navy);
+          padding: 105px 8%;
+          background: var(--ice);
+          color: var(--graphite);
         }
 
-        .mkSection.dark {
-          background: #142338;
-          color: var(--mk-ivory);
+        .mkSectionDark {
+          background: var(--graphite);
+          color: var(--ice);
         }
 
-        .mkSectionHeading {
+        .mkHeading {
           max-width: 700px;
-          margin-bottom: 45px;
+          margin-bottom: 48px;
         }
 
-        .mkSectionHeading .mkEyebrow {
-          margin-bottom: 16px;
+        .mkHeading small {
+          color: #687382;
+          font-size: 10px;
+          font-weight: 900;
+          letter-spacing: 4px;
         }
 
-        .mkSectionHeading h2 {
-          font-size: clamp(34px, 5vw, 58px);
-          letter-spacing: -2px;
-          margin: 0 0 15px;
-          line-height: 1.1;
+        .mkSectionDark .mkHeading small {
+          color: var(--silver);
         }
 
-        .mkSectionHeading p:last-child {
-          color: #718096;
-          font-size: 16px;
-          line-height: 1.7;
+        .mkHeading h2 {
+          font-size: clamp(36px, 5vw, 61px);
+          line-height: 1;
+          letter-spacing: -3px;
+          margin: 17px 0;
+          font-weight: 950;
         }
 
-        .dark .mkSectionHeading p:last-child {
-          color: #aab5c3;
+        .mkHeading p {
+          color: #75808e;
+          font-size: 15px;
+          line-height: 1.8;
+          max-width: 530px;
         }
 
-        .mkCards {
+        .mkSectionDark .mkHeading p {
+          color: #aeb7c2;
+        }
+
+        .mkPlanGrid {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 20px;
+          gap: 18px;
         }
 
-        .mkPlanCard {
-          background: #fff;
-          border: 1px solid #e6dfd1;
-          padding: 32px 26px;
+        .mkPlan {
+          background: white;
+          border: 1px solid #dce1e7;
+          padding: 32px;
           position: relative;
-          transition: transform 0.25s, box-shadow 0.25s;
+          transition: .25s;
         }
 
-        .mkPlanCard:hover {
-          transform: translateY(-7px);
-          box-shadow: 0 18px 38px rgba(16, 28, 44, 0.12);
+        .mkPlan:hover {
+          transform: translateY(-6px);
+          box-shadow: 0 20px 40px rgba(23, 27, 34, .10);
         }
 
-        .mkPlanCard h3 {
-          font-size: 18px;
-          margin: 0 0 25px;
-          color: var(--mk-navy);
-        }
-
-        .mkPlanPrice {
-          color: #a98243;
-          font-size: 34px;
+        .mkPlanTag {
+          font-size: 9px;
+          letter-spacing: 2px;
           font-weight: 900;
-          margin-bottom: 26px;
+          color: #77818e;
+          text-transform: uppercase;
         }
 
-        .mkPlanPrice small {
-          font-size: 13px;
-          color: #718096;
-          font-weight: 500;
+        .mkPlan h3 {
+          font-size: 20px;
+          margin: 22px 0;
+          min-height: 48px;
+          color: var(--graphite);
         }
 
-        .mkPlanCard button,
-        .mkServiceCard button {
-          width: 100%;
-          border: 1px solid var(--mk-gold);
-          background: transparent;
-          color: var(--mk-navy);
-          padding: 14px 12px;
-          cursor: pointer;
+        .mkPrice {
+          font-size: 37px;
+          font-weight: 950;
+          letter-spacing: -2px;
+          color: var(--graphite);
+          margin-bottom: 25px;
+        }
+
+        .mkPrice small {
           font-size: 11px;
+          letter-spacing: 0;
+          font-weight: 600;
+          color: #8993a0;
+        }
+
+        .mkPlan button {
+          width: 100%;
+          padding: 15px;
+          border: 1px solid var(--steel);
+          background: var(--graphite);
+          color: white;
+          font-size: 10px;
           font-weight: 900;
           letter-spacing: 1px;
-          transition: background 0.2s, color 0.2s;
+          cursor: pointer;
+          transition: .2s;
         }
 
-        .mkPlanCard button:hover {
-          background: var(--mk-navy);
-          color: var(--mk-gold);
+        .mkPlan button:hover {
+          background: white;
+          color: var(--graphite);
         }
 
-        .mkServiceCard {
-          background: #1b2c42;
-          border: 1px solid rgba(198, 166, 107, 0.2);
-          padding: 30px;
-          min-height: 240px;
+        .mkServiceGrid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 15px;
+        }
+
+        .mkService {
+          background: #222a35;
+          border: 1px solid rgba(174,183,194,.16);
+          padding: 32px;
+          min-height: 235px;
           display: flex;
           flex-direction: column;
           align-items: flex-start;
+          transition: .25s;
+        }
+
+        .mkService:hover {
+          background: #2b3542;
+          border-color: rgba(174,183,194,.55);
         }
 
         .mkServiceNumber {
-          color: var(--mk-gold);
-          font-size: 12px;
-          letter-spacing: 2px;
-          margin-bottom: 24px;
+          color: #8995a4;
+          font-size: 10px;
+          font-weight: 900;
+          letter-spacing: 3px;
+          margin-bottom: 23px;
         }
 
-        .mkServiceCard h3 {
-          font-size: 21px;
+        .mkService h3 {
+          font-size: 23px;
           margin: 0 0 12px;
-          color: var(--mk-ivory);
         }
 
-        .mkServiceCard p {
-          color: #b5bfcc;
+        .mkService p {
+          color: #aeb7c2;
           font-size: 14px;
-          line-height: 1.7;
+          line-height: 1.8;
           flex: 1;
         }
 
-        .mkServiceCard strong {
-          color: var(--mk-gold-light);
-          font-size: 20px;
-          margin: 10px 0 18px;
+        .mkService strong {
+          color: var(--ice);
+          font-size: 19px;
+          margin: 10px 0;
         }
 
-        .mkServiceCard button {
-          color: var(--mk-gold);
-          border-color: rgba(198, 166, 107, 0.6);
-          margin-top: 16px;
-        }
-
-        .mkServiceCard button:hover {
-          background: var(--mk-gold);
-          color: var(--mk-navy);
-        }
-
-        .mkMemberBanner {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 30px;
-          padding: 65px 8%;
-          background:
-            linear-gradient(100deg, rgba(16, 28, 44, 0.97), rgba(16, 28, 44, 0.85)),
-            url("https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=1600&q=85")
-            center / cover;
-          border-top: 1px solid rgba(198, 166, 107, 0.25);
-          border-bottom: 1px solid rgba(198, 166, 107, 0.25);
-        }
-
-        .mkMemberBanner h2 {
-          font-size: clamp(30px, 4vw, 48px);
-          margin: 0 0 12px;
-        }
-
-        .mkMemberBanner p:last-child {
-          color: #c0cad5;
-          line-height: 1.7;
-        }
-
-        .mkOutlineBtn {
-          color: var(--mk-gold);
-          border: 1px solid var(--mk-gold);
-          padding: 17px 24px;
-          text-decoration: none;
-          font-weight: 800;
-          font-size: 12px;
+        .mkService button {
+          margin-top: 17px;
+          background: transparent;
+          color: var(--ice);
+          border: 1px solid #697584;
+          padding: 13px 16px;
+          font-size: 10px;
+          font-weight: 900;
           letter-spacing: 1px;
-          white-space: nowrap;
+          cursor: pointer;
+          transition: .2s;
         }
 
-        .mkOutlineBtn:hover {
-          background: var(--mk-gold);
-          color: var(--mk-navy);
+        .mkService button:hover {
+          background: var(--ice);
+          color: var(--deep);
+        }
+
+        .mkMember {
+          display: grid;
+          grid-template-columns: 1.2fr .8fr;
+          align-items: center;
+          gap: 35px;
+          padding: 85px 9%;
+          background:
+            linear-gradient(90deg, rgba(16,20,26,.98), rgba(16,20,26,.76)),
+            url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1600&q=85")
+            center / cover;
+        }
+
+        .mkMember small {
+          color: var(--silver);
+          font-size: 10px;
+          letter-spacing: 4px;
+          font-weight: 900;
+        }
+
+        .mkMember h2 {
+          font-size: clamp(35px, 5vw, 57px);
+          letter-spacing: -3px;
+          margin: 17px 0;
+        }
+
+        .mkMember p {
+          color: #b4bdc8;
+          line-height: 1.8;
+          max-width: 500px;
+        }
+
+        .mkMemberAction {
+          justify-self: end;
         }
 
         .mkFooter {
           padding: 35px 8%;
-          background: #0b1421;
+          background: #0b0e13;
           display: flex;
           justify-content: space-between;
           align-items: center;
           gap: 20px;
-          color: #aeb8c5;
-          font-size: 12px;
+          color: #9ba5b1;
+          font-size: 11px;
           letter-spacing: 1px;
         }
 
         .mkFooter a {
-          color: var(--mk-gold);
+          color: var(--ice);
           text-decoration: none;
         }
 
@@ -543,140 +575,136 @@ Price: ₹${price}`;
           position: fixed;
           inset: 0;
           z-index: 100;
-          background: rgba(4, 10, 18, 0.82);
+          background: rgba(5, 8, 12, .85);
           display: flex;
           align-items: center;
           justify-content: center;
           padding: 20px;
-          backdrop-filter: blur(8px);
+          backdrop-filter: blur(9px);
           overflow-y: auto;
         }
 
-        .mkFormBox {
-          background: var(--mk-ivory);
-          color: var(--mk-navy);
+        .mkForm {
+          background: var(--ice);
+          color: var(--graphite);
           width: 100%;
-          max-width: 470px;
-          padding: 38px;
+          max-width: 460px;
+          padding: 35px;
           position: relative;
-          border-top: 4px solid var(--mk-gold);
+          border-top: 5px solid var(--silver);
           max-height: 92vh;
           overflow-y: auto;
         }
 
-        .mkFormBox h2 {
+        .mkForm h2 {
           font-size: 32px;
-          margin: 0 0 25px;
+          margin: 10px 0 25px;
         }
 
-        .mkFormBox label {
+        .mkForm label {
           display: block;
-          margin: 15px 0;
           font-size: 12px;
           font-weight: 800;
-          color: #455267;
+          margin: 15px 0;
         }
 
-        .mkFormBox input,
-        .mkFormBox select {
+        .mkForm input,
+        .mkForm select {
+          display: block;
           width: 100%;
           margin-top: 8px;
-          padding: 13px;
-          border: 1px solid #d8d1c4;
+          padding: 14px;
+          border: 1px solid #cbd2db;
           background: white;
-          color: var(--mk-navy);
+          color: var(--graphite);
           outline: none;
           font-size: 15px;
-          border-radius: 2px;
         }
 
-        .mkFormBox input:focus,
-        .mkFormBox select:focus {
-          border-color: var(--mk-gold);
+        .mkForm input:focus,
+        .mkForm select:focus {
+          border-color: #687382;
         }
 
-        .mkFormBox .mkGoldBtn {
+        .mkFormSubmit {
           width: 100%;
-          margin-top: 14px;
+          margin-top: 12px;
         }
 
-        .mkFormBox > small {
+        .mkFormNote {
           display: block;
-          color: #718096;
-          text-align: center;
           margin-top: 15px;
+          text-align: center;
+          color: #718096;
+          font-size: 11px;
           line-height: 1.6;
         }
 
         .mkClose {
           position: absolute;
+          top: 10px;
           right: 15px;
-          top: 12px;
-          border: 0;
           background: transparent;
-          color: var(--mk-navy);
+          border: 0;
+          color: var(--graphite);
           font-size: 30px;
           cursor: pointer;
         }
 
-        @media (max-width: 800px) {
+        @media(max-width: 850px) {
           .mkHeader {
-            height: 76px;
             padding: 0 5%;
           }
 
-          .mkBrand {
-            font-size: 25px;
+          .mkLinks {
+            gap: 16px;
           }
 
-          .mkBrand small {
-            font-size: 8px;
-            letter-spacing: 3px;
-          }
-
-          .mkNavLinks {
-            gap: 14px;
-          }
-
-          .mkNavLinks a {
-            font-size: 10px;
+          .mkLinks a {
+            font-size: 9px;
           }
 
           .mkHero {
-            min-height: 670px;
-            padding: 75px 6%;
-            background-position: 58% center;
+            min-height: 660px;
+            padding: 80px 7%;
           }
 
-          .mkHero h1 {
-            letter-spacing: -4px;
-          }
-
-          .mkHero h2 {
-            letter-spacing: 4px;
-          }
-
-          .mkSection {
-            padding: 75px 6%;
-          }
-
-          .mkCards {
+          .mkPlanGrid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
           }
         }
 
-        @media (max-width: 560px) {
-          .mkSite {
-            padding-bottom: 67px;
+        @media(max-width: 600px) {
+          .mk {
+            padding-bottom: 68px;
           }
 
           .mkHeader {
-            height: 76px;
+            height: 72px;
             padding: 0 20px;
           }
 
-          .mkNavLinks {
+          .mkLogo {
+            font-size: 24px;
+          }
+
+          .mkLogo small {
+            font-size: 8px;
+          }
+
+          .mkLinks {
             display: none;
+          }
+
+          .mkMobileJoin {
+            display: block;
+            color: var(--ice);
+            border: 1px solid var(--silver);
+            padding: 11px 14px;
+            font-size: 10px;
+            font-weight: 900;
+            text-decoration: none;
+            letter-spacing: 1px;
           }
 
           .mkHero {
@@ -684,262 +712,250 @@ Price: ₹${price}`;
             padding: 65px 24px 85px;
             align-items: center;
             background:
-              linear-gradient(90deg, rgba(9, 18, 30, 0.91), rgba(9, 18, 30, 0.54)),
-              linear-gradient(0deg, rgba(9, 18, 30, 0.6), transparent),
-              url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1000&q=85")
-              57% center / cover no-repeat;
+              linear-gradient(90deg, rgba(13,17,23,.93), rgba(13,17,23,.55)),
+              linear-gradient(0deg, rgba(13,17,23,.55), transparent),
+              url("https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1000&q=85")
+              58% center / cover no-repeat;
           }
 
-          .mkEyebrow {
-            font-size: 10px;
+          .mkOverline {
+            font-size: 9px;
             letter-spacing: 3px;
             line-height: 1.8;
           }
 
           .mkHero h1 {
-            font-size: clamp(61px, 17vw, 88px);
-            letter-spacing: -4px;
+            font-size: clamp(75px, 19vw, 105px);
+            letter-spacing: -6px;
           }
 
           .mkHero h2 {
-            font-size: 18px;
-            letter-spacing: 3px;
-            margin: 22px 0;
+            font-size: 12px;
+            letter-spacing: 4px;
+            margin: 28px 0 16px;
           }
 
           .mkHeroText {
-            font-size: 16px;
-            line-height: 1.8;
-            max-width: 360px;
+            font-size: 14px;
+            line-height: 1.9;
+            max-width: 310px;
           }
 
-          .mkGoldBtn {
-            padding: 17px 25px;
-            font-size: 13px;
-          }
-
-          .mkHeroTag {
+          .mkHeroLabel {
             right: 15px;
-            bottom: 28px;
+            bottom: 25px;
             font-size: 8px;
           }
 
-          .mkStats {
-            padding: 22px 8px;
+          .mkIntro {
+            padding: 28px 17px;
+            gap: 8px;
           }
 
-          .mkStat {
-            padding: 6px 3px;
+          .mkIntroItem {
+            padding-right: 7px;
           }
 
-          .mkStat strong {
+          .mkIntroItem strong {
             font-size: 21px;
           }
 
-          .mkStat span {
-            font-size: 8px;
-            letter-spacing: 1px;
-            line-height: 1.5;
+          .mkIntroItem span {
+            font-size: 7px;
+            letter-spacing: .8px;
           }
 
           .mkSection {
-            padding: 65px 22px;
+            padding: 68px 22px;
           }
 
-          .mkSectionHeading {
-            margin-bottom: 30px;
+          .mkHeading {
+            margin-bottom: 32px;
           }
 
-          .mkSectionHeading h2 {
-            font-size: 36px;
+          .mkHeading h2 {
+            font-size: 39px;
+            letter-spacing: -2px;
           }
 
-          .mkCards {
+          .mkPlanGrid {
             grid-template-columns: 1fr;
-            gap: 14px;
+            gap: 12px;
           }
 
-          .mkPlanCard {
-            padding: 26px;
+          .mkPlan {
+            padding: 25px;
           }
 
-          .mkServiceCard {
-            min-height: 220px;
+          .mkPlan h3 {
+            min-height: auto;
           }
 
-          .mkMemberBanner {
-            padding: 55px 24px;
-            align-items: flex-start;
-            flex-direction: column;
+          .mkServiceGrid {
+            grid-template-columns: 1fr;
+          }
+
+          .mkService {
+            padding: 27px;
+          }
+
+          .mkMember {
+            grid-template-columns: 1fr;
+            padding: 65px 24px;
+            gap: 25px;
+          }
+
+          .mkMemberAction {
+            justify-self: start;
           }
 
           .mkFooter {
-            padding: 28px 22px;
+            padding: 27px 22px;
             flex-direction: column;
             align-items: flex-start;
             line-height: 1.7;
           }
 
           .mkBottomNav {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
-            z-index: 40;
-            height: 67px;
-            background: #0b1421;
-            border-top: 1px solid rgba(198, 166, 107, 0.3);
+            z-index: 60;
+            height: 68px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            background: #10141a;
+            border-top: 1px solid rgba(174,183,194,.25);
             padding-bottom: env(safe-area-inset-bottom);
           }
 
           .mkBottomNav a {
-            color: #c5cbd3;
-            text-decoration: none;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             gap: 4px;
-            font-size: 10px;
-            font-weight: 600;
+            color: #c0c8d1;
+            text-decoration: none;
+            font-size: 9px;
+            font-weight: 700;
           }
 
           .mkBottomNav span {
+            color: var(--silver);
             font-size: 19px;
-            color: var(--mk-gold);
           }
 
-          .mkFormBox {
+          .mkForm {
             padding: 30px 22px;
           }
         }
       `}</style>
 
       <header className="mkHeader">
-        <a className="mkBrand" href="#home">
+        <a href="#home" className="mkLogo">
           MK <span>GYM</span>
           <small>MY LIFE. MY STYLE.</small>
         </a>
 
-        <nav className="mkNavLinks">
+        <nav className="mkLinks">
           <a href="#home">HOME</a>
           <a href="#membership">MEMBERSHIP</a>
-          <a href="#supplements">SERVICES</a>
+          <a href="#services">SERVICES</a>
           <a href="/login">MEMBER LOGIN</a>
-          <a className="mkHeaderJoin" href="#membership">
-            JOIN THE GYM ↗
-          </a>
+          <a href="#membership" className="mkJoinLink">JOIN NOW ↗</a>
         </nav>
 
-        <a className="mkHeaderJoin mkNavLinksMobile" href="#membership">
-          JOIN NOW ↗
-        </a>
+        <a href="#membership" className="mkMobileJoin">JOIN NOW ↗</a>
       </header>
 
       <section className="mkHero" id="home">
         <div className="mkHeroContent">
-          <p className="mkEyebrow">
-            DISCIPLINE · STRENGTH · RESULTS
-          </p>
-
-          <h1>
-            MK <span>GYM</span>
-          </h1>
-
+          <p className="mkOverline">STRENGTH · FOCUS · PERFORMANCE</p>
+          <h1>MK <span>GYM.</span></h1>
           <h2>MY LIFE. MY STYLE.</h2>
-
           <p className="mkHeroText">
-            No shortcuts. No excuses. Just focused training,
-            expert guidance and a stronger version of you.
+            Build strength. Challenge your limits. Train with purpose.
+            Your next level begins with one decision.
           </p>
-
-          <button
-            className="mkGoldBtn"
-            onClick={() => setJoin(true)}
-          >
-            JOIN NOW <span>↗</span>
+          <button className="mkButton" onClick={() => setJoin(true)}>
+            START YOUR JOURNEY <span>↗</span>
           </button>
         </div>
-
-        <div className="mkHeroTag">BUILT BY DISCIPLINE</div>
+        <div className="mkHeroLabel">STRENGTH IS BUILT HERE</div>
       </section>
 
-      <section className="mkStats">
-        <div className="mkStat">
-          <strong>01</strong>
-          <span>Discipline</span>
+      <section className="mkIntro">
+        <div className="mkIntroItem">
+          <strong>01 / TRAIN</strong>
+          <span>SHOW UP WITH PURPOSE</span>
         </div>
-        <div className="mkStat">
-          <strong>02</strong>
-          <span>Strength</span>
+        <div className="mkIntroItem">
+          <strong>02 / BUILD</strong>
+          <span>GET STRONGER EVERY DAY</span>
         </div>
-        <div className="mkStat">
-          <strong>03</strong>
-          <span>Results</span>
+        <div className="mkIntroItem">
+          <strong>03 / ACHIEVE</strong>
+          <span>MAKE YOUR PROGRESS COUNT</span>
         </div>
       </section>
 
       <section className="mkSection" id="membership">
-        <div className="mkSectionHeading">
-          <p className="mkEyebrow">TRAIN WITH PURPOSE</p>
-          <h2>Choose Your Membership</h2>
+        <div className="mkHeading">
+          <small>MEMBERSHIP / 01</small>
+          <h2>INVEST IN YOUR STRENGTH.</h2>
           <p>
-            Your fitness journey starts with one decision.
-            Choose the membership that fits your goals.
+            Choose your training duration and take the first step
+            towards a stronger version of yourself.
           </p>
         </div>
 
-        <div className="mkCards">
-          {plans.map((p: any) => (
-            <article className="mkPlanCard" key={p.name}>
+        <div className="mkPlanGrid">
+          {plans.map((p: any, index: number) => (
+            <article className="mkPlan" key={p.name}>
+              <div className="mkPlanTag">
+                MEMBERSHIP / {String(index + 1).padStart(2, "0")}
+              </div>
               <h3>{p.name}</h3>
-
-              <div className="mkPlanPrice">
+              <div className="mkPrice">
                 ₹{Number(p.price).toLocaleString("en-IN")}
                 <small> / plan</small>
               </div>
-
               <button
                 onClick={() => {
                   setForm((f) => ({ ...f, plan: p.name }));
                   setJoin(true);
                 }}
               >
-                SELECT THIS PLAN ↗
+                CHOOSE MEMBERSHIP ↗
               </button>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="mkSection dark" id="supplements">
-        <div className="mkSectionHeading">
-          <p className="mkEyebrow">FUEL YOUR TRAINING</p>
-          <h2>Services & Supplements</h2>
+      <section className="mkSection mkSectionDark" id="services">
+        <div className="mkHeading">
+          <small>TRAINING / 02</small>
+          <h2>BUILT FOR YOUR GOALS.</h2>
           <p>
-            Get the guidance and essentials that support your
-            fitness journey. Contact us for availability and details.
+            Training support and fitness essentials to help you
+            stay focused on your journey.
           </p>
         </div>
 
-        <div className="mkCards">
+        <div className="mkServiceGrid">
           {visibleServices.map((s: any, index: number) => (
-            <article className="mkServiceCard" key={s.id || s.name}>
+            <article className="mkService" key={s.id || s.name}>
               <div className="mkServiceNumber">
-                SERVICE / {String(index + 1).padStart(2, "0")}
+                MK / SERVICE {String(index + 1).padStart(2, "0")}
               </div>
-
               <h3>{s.name}</h3>
               <p>{s.description}</p>
-
               {s.price !== null && s.price !== undefined && (
-                <strong>
-                  ₹{Number(s.price).toLocaleString("en-IN")}
-                </strong>
+                <strong>₹{Number(s.price).toLocaleString("en-IN")}</strong>
               )}
-
               <button onClick={() => askService(s.name)}>
                 ENQUIRE ON WHATSAPP ↗
               </button>
@@ -948,50 +964,37 @@ Price: ₹${price}`;
         </div>
       </section>
 
-      <section className="mkMemberBanner" id="member">
+      <section className="mkMember" id="member">
         <div>
-          <p className="mkEyebrow">YOUR PERSONAL SPACE</p>
-          <h2>Your Fitness Records</h2>
+          <small>MEMBER ACCESS / 03</small>
+          <h2>YOUR TRAINING. YOUR PROGRESS.</h2>
           <p>
-            View your own attendance, fee history and nutrition
-            records securely through your member account.
+            Access your personal attendance, fee history and
+            nutrition records securely through your member account.
           </p>
         </div>
-
-        <a className="mkOutlineBtn" href="/login">
-          MEMBER LOGIN ↗
-        </a>
+        <div className="mkMemberAction">
+          <a href="/login" className="mkButton">
+            MEMBER LOGIN ↗
+          </a>
+        </div>
       </section>
 
       <footer className="mkFooter">
         <div>MK GYM · MY LIFE. MY STYLE.</div>
-        <a href={`https://wa.me/${wa}`}>
-          WhatsApp: 7300146231
-        </a>
+        <a href={`https://wa.me/${wa}`}>WHATSAPP: 7300146231 ↗</a>
       </footer>
 
       <nav className="mkBottomNav">
-        <a href="#home">
-          <span>⌂</span>
-          Home
-        </a>
-        <a href="#supplements">
-          <span>✦</span>
-          Services
-        </a>
-        <a href="#membership">
-          <span>▣</span>
-          Membership
-        </a>
-        <a href="/login">
-          <span>♙</span>
-          Member Login
-        </a>
+        <a href="#home"><span>⌂</span>Home</a>
+        <a href="#services"><span>✦</span>Services</a>
+        <a href="#membership"><span>▣</span>Plans</a>
+        <a href="/login"><span>♙</span>Login</a>
       </nav>
 
       {join && (
         <div className="mkModal">
-          <form className="mkFormBox" onSubmit={sendJoin}>
+          <form className="mkForm" onSubmit={sendJoin}>
             <button
               type="button"
               className="mkClose"
@@ -1000,8 +1003,8 @@ Price: ₹${price}`;
               ×
             </button>
 
-            <p className="mkEyebrow">START YOUR JOURNEY</p>
-            <h2>Join MK GYM</h2>
+            <p className="mkOverline">MEMBERSHIP ENQUIRY</p>
+            <h2>JOIN MK GYM.</h2>
 
             <label>
               Full name
@@ -1011,7 +1014,7 @@ Price: ₹${price}`;
                 onChange={(e) =>
                   setForm({ ...form, name: e.target.value })
                 }
-                placeholder="Enter your full name"
+                placeholder="Enter your name"
               />
             </label>
 
@@ -1058,12 +1061,12 @@ Price: ₹${price}`;
               </select>
             </label>
 
-            <button className="mkGoldBtn" type="submit">
-              SUBMIT ON WHATSAPP ↗
+            <button className="mkButton mkFormSubmit" type="submit">
+              CONTINUE ON WHATSAPP ↗
             </button>
 
-            <small>
-              WhatsApp opens with your details filled in.
+            <small className="mkFormNote">
+              Your details will be filled into WhatsApp.
               Press Send there to complete your enquiry.
             </small>
           </form>
