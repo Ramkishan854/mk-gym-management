@@ -21,12 +21,12 @@ const defaultPlans = [
   { name: "6 Months Transformation", price: 4000 },
 ];
 
-const fallbackServices = [
-  { name: "Personal Training", description: "Focused coaching and personalised workout guidance.", price: null },
-  { name: "Weight Transformation", description: "Structured training for strength, fitness and body goals.", price: null },
-  { name: "Pintola Oats", description: "Nutrition essentials for your daily fitness routine.", price: 520 },
-  { name: "Creatine", description: "Ask us about available brands and pack sizes.", price: 530 },
-];
+const photos = {
+  hero: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2200&q=90",
+  training: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1200&q=90",
+  strength: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1200&q=90",
+  equipment: "https://images.unsplash.com/photo-1534258936925-c58bed479fcb?auto=format&fit=crop&w=1200&q=90",
+};
 
 export default function Home() {
   const [services, setServices] = useState<Service[]>([]);
@@ -40,20 +40,19 @@ export default function Home() {
   });
 
   const wa = process.env.NEXT_PUBLIC_GYM_WHATSAPP || "917300146231";
-  const visibleServices = services.length ? services : fallbackServices;
 
   useEffect(() => {
-    (async () => {
+    async function loadData() {
       try {
         const sb = createClient();
 
-        const { data } = await sb
+        const { data: serviceData } = await sb
           .from("services")
           .select("id,name,description,price,active")
           .eq("active", true)
           .order("sort_order");
 
-        if (data?.length) setServices(data);
+        if (serviceData) setServices(serviceData);
 
         const { data: setting } = await sb
           .from("settings")
@@ -61,11 +60,15 @@ export default function Home() {
           .eq("key", "membership_plans")
           .maybeSingle();
 
-        if (setting?.value) setPlans(setting.value);
+        if (setting?.value && Array.isArray(setting.value)) {
+          setPlans(setting.value);
+        }
       } catch (error) {
         console.error("Homepage data error:", error);
       }
-    })();
+    }
+
+    loadData();
   }, []);
 
   function askWhatsApp(message: string) {
@@ -78,7 +81,8 @@ export default function Home() {
 
   function sendJoin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const price = plans.find((p) => p.name === form.plan)?.price ?? "Confirm at gym";
+    const selected = plans.find((p) => p.name === form.plan);
+    const price = selected?.price ?? "Please confirm";
 
     askWhatsApp(
       `Hello MK GYM! I want to enquire about membership.\n\nName: ${form.name}\nMobile: ${form.phone}\nPlace: ${form.place}\nPlan: ${form.plan}\nPrice: Rs. ${price}`
@@ -86,100 +90,95 @@ export default function Home() {
   }
 
   return (
-    <main className="mkSite">
+    <main className="mkNew">
       <style jsx global>{`
-        :root {
-          --orange: #F26A21;
-          --orange2: #FF8A3D;
-          --ink: #171717;
+        .mkNew {
+          --orange: #f47721;
+          --orangeLight: #ff963e;
+          --black: #171717;
           --dark: #202020;
-          --paper: #F5F2ED;
-          --muted: #A7A39D;
-        }
-
-        * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body { margin: 0; background: var(--ink); }
-        button, input, select { font: inherit; }
-        button, a { -webkit-tap-highlight-color: transparent; }
-
-        .mkSite {
-          background: var(--paper);
-          color: var(--ink);
+          --cream: #f4f0e9;
+          --grey: #a8a39c;
+          background: var(--cream);
+          color: var(--black);
           font-family: Arial, Helvetica, sans-serif;
           overflow: hidden;
         }
 
-        .mkHeader {
-          height: 78px;
+        .mkNew * { box-sizing: border-box; }
+        .mkNew button, .mkNew input, .mkNew select { font: inherit; }
+        .mkNew button, .mkNew a { -webkit-tap-highlight-color: transparent; }
+        .mkNew a { text-decoration: none; }
+
+        .mkTop {
+          height: 76px;
           padding: 0 7%;
+          background: #171717;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          background: #171717;
           color: white;
           position: sticky;
           top: 0;
-          z-index: 50;
-          border-bottom: 1px solid #333;
+          z-index: 30;
+          border-bottom: 1px solid #373737;
         }
 
-        .mkBrand {
-          font-size: 27px;
+        .mkLogo {
+          color: white;
+          font-size: 29px;
           font-weight: 1000;
           letter-spacing: -2px;
-          text-decoration: none;
-          color: white;
+          line-height: 1;
         }
 
-        .mkBrand span { color: var(--orange); }
+        .mkLogo span { color: var(--orange); }
 
-        .mkBrand small {
+        .mkLogo small {
           display: block;
-          color: #aaa;
           font-size: 8px;
           letter-spacing: 4px;
-          margin-top: 4px;
+          color: #aaa;
+          margin-top: 7px;
         }
 
-        .mkLinks {
+        .mkMenu {
           display: flex;
           align-items: center;
           gap: 30px;
         }
 
-        .mkLinks a {
+        .mkMenu a {
           color: #ddd;
-          text-decoration: none;
           font-size: 10px;
           font-weight: 800;
-          letter-spacing: 1.3px;
-          transition: .2s;
+          letter-spacing: 1px;
         }
 
-        .mkLinks a:hover { color: var(--orange2); }
+        .mkMenu a:hover { color: var(--orange); }
 
-        .mkNavJoin {
+        .mkMenu .mkNavCta {
+          padding: 15px 22px;
           background: var(--orange);
-          color: #171717 !important;
-          padding: 15px 21px;
+          color: #171717;
         }
 
-        .mkMobileJoin { display: none; }
+        .mkMobileCta { display: none; }
 
         .mkHero {
-          min-height: 690px;
-          height: min(790px, calc(100svh - 78px));
+          min-height: 720px;
+          height: calc(100svh - 76px);
+          max-height: 900px;
           display: flex;
           align-items: center;
           position: relative;
+          padding: 7% 9%;
           isolation: isolate;
-          padding: 70px 9%;
           color: white;
           background:
-            linear-gradient(90deg,rgba(12,12,12,.96),rgba(12,12,12,.78) 38%,rgba(12,12,12,.16) 100%),
-            linear-gradient(0deg,rgba(12,12,12,.55),transparent 50%),
-            url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2200&q=85") center/cover;
+            linear-gradient(90deg, #101010 0%, #101010ed 28%, #1010108c 62%, #10101020 100%),
+            linear-gradient(0deg, #10101085, transparent 60%),
+            url("${photos.hero}") center/cover;
         }
 
         .mkHero:after {
@@ -187,25 +186,25 @@ export default function Home() {
           position: absolute;
           inset: 0;
           z-index: -1;
-          background: linear-gradient(115deg,rgba(242,106,33,.15),transparent 48%);
+          background: linear-gradient(120deg, #f477211c, transparent 55%);
         }
 
-        .mkHeroContent { max-width: 730px; }
+        .mkHeroContent { max-width: 780px; }
 
-        .mkEyebrow {
-          color: var(--orange2);
+        .mkOverline {
+          color: var(--orangeLight);
           font-size: 11px;
           font-weight: 900;
           letter-spacing: 5px;
-          margin: 0 0 25px;
+          margin-bottom: 28px;
         }
 
         .mkHero h1 {
-          font-size: clamp(78px,12vw,155px);
-          font-weight: 1000;
-          line-height: .79;
+          font-size: clamp(78px, 12vw, 160px);
+          line-height: .78;
           letter-spacing: -10px;
           margin: 0;
+          font-weight: 1000;
         }
 
         .mkHero h1 span {
@@ -214,435 +213,445 @@ export default function Home() {
         }
 
         .mkHero h2 {
+          margin: 35px 0 15px;
           font-size: 14px;
           letter-spacing: 7px;
-          margin: 35px 0 18px;
-          color: #eee;
         }
 
-        .mkHeroText {
-          max-width: 430px;
-          color: #d3d0cc;
+        .mkHero p {
+          max-width: 420px;
+          color: #d1d1d1;
           font-size: 15px;
           line-height: 1.9;
-          margin-bottom: 32px;
         }
 
-        .mkButton {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 20px;
+        .mkPrimary {
+          margin-top: 23px;
           padding: 18px 27px;
           background: var(--orange);
           color: #171717;
-          border: 1px solid var(--orange);
-          text-decoration: none;
+          border: 0;
           font-size: 11px;
           font-weight: 1000;
           letter-spacing: 1.2px;
           cursor: pointer;
-          transition: .25s;
+          transition: .2s;
         }
 
-        .mkButton:hover {
-          background: var(--orange2);
+        .mkPrimary:hover {
+          background: var(--orangeLight);
           transform: translateY(-3px);
-          box-shadow: 0 12px 30px #f26a2140;
         }
 
-        .mkHeroSide {
+        .mkHeroMark {
           position: absolute;
           right: 5%;
-          bottom: 40px;
+          bottom: 45px;
           writing-mode: vertical-rl;
-          color: #eee;
           font-size: 9px;
           letter-spacing: 4px;
+          color: #eee;
         }
 
-        .mkTicker {
+        .mkMovingLine {
           background: var(--orange);
           color: #171717;
-          padding: 20px 7%;
+          padding: 19px 5%;
           display: flex;
-          justify-content: space-between;
+          justify-content: space-around;
           gap: 20px;
-          font-size: 12px;
           font-weight: 1000;
+          font-size: 11px;
           letter-spacing: 2px;
+          flex-wrap: wrap;
         }
 
-        .mkIntro {
-          padding: 105px 9%;
+        .mkAbout {
+          padding: 110px 9%;
           display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 65px;
+          grid-template-columns: 1.05fr .95fr;
           align-items: center;
-          background: var(--paper);
+          gap: 8%;
         }
 
-        .mkIntroImage {
-          min-height: 480px;
+        .mkAboutPhoto {
+          height: 570px;
+          background: url("${photos.training}") center/cover;
           position: relative;
-          background:
-            linear-gradient(0deg,#0005,#0000),
-            url("https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1100&q=85") center/cover;
         }
 
-        .mkImageLabel {
+        .mkPhotoStamp {
           position: absolute;
-          left: 22px;
-          bottom: 22px;
+          bottom: 0;
+          right: 0;
           background: var(--orange);
           color: #171717;
-          padding: 14px 18px;
-          font-size: 10px;
+          padding: 20px 25px;
           font-weight: 1000;
+          font-size: 11px;
           letter-spacing: 2px;
         }
 
-        .mkSectionTag {
+        .mkKicker {
           color: var(--orange);
           font-size: 10px;
           font-weight: 1000;
           letter-spacing: 4px;
         }
 
-        .mkIntro h2 {
-          font-size: clamp(38px,5vw,65px);
-          line-height: .98;
+        .mkAbout h2 {
+          font-size: clamp(42px, 5vw, 72px);
+          line-height: .94;
           letter-spacing: -4px;
-          margin: 20px 0;
+          margin: 22px 0;
         }
 
-        .mkIntro h2 span { color: var(--orange); }
+        .mkAbout h2 span { color: var(--orange); }
 
-        .mkIntro p {
-          color: #666;
+        .mkAbout p {
+          color: #69645f;
           font-size: 15px;
           line-height: 2;
-          max-width: 470px;
         }
 
-        .mkIntroLine {
-          width: 70px;
-          height: 5px;
-          background: var(--orange);
-          margin: 28px 0;
+        .mkBigNumber {
+          color: var(--orange);
+          font-size: 58px;
+          font-weight: 1000;
+          letter-spacing: -4px;
+          margin-top: 30px;
         }
 
-        .mkPrograms {
-          padding: 100px 8%;
+        .mkBigNumber small {
+          display: block;
+          color: #777;
+          font-size: 10px;
+          letter-spacing: 3px;
+        }
+
+        .mkTraining {
+          background: #191919;
           color: white;
-          background: #1b1b1b;
+          padding: 100px 9%;
         }
 
-        .mkSectionHead {
+        .mkTrainingHead {
           display: flex;
           align-items: end;
           justify-content: space-between;
           gap: 30px;
+          margin-bottom: 55px;
+        }
+
+        .mkTraining h2 {
+          font-size: clamp(42px, 6vw, 78px);
+          line-height: .9;
+          letter-spacing: -5px;
+          margin: 17px 0 0;
+        }
+
+        .mkTraining h2 span { color: var(--orange); }
+
+        .mkTrainingHead p {
+          max-width: 330px;
+          color: #aaa;
+          font-size: 13px;
+          line-height: 1.9;
+        }
+
+        .mkTrainingRows {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 55px;
+        }
+
+        .mkTrainingItem { min-width: 0; }
+
+        .mkTrainingImage {
+          height: 390px;
+          background-size: cover;
+          background-position: center;
+          filter: saturate(.82);
+        }
+
+        .mkTrainingImage.one { background-image: url("${photos.strength}"); }
+        .mkTrainingImage.two { background-image: url("${photos.equipment}"); }
+
+        .mkTrainingItem h3 {
+          font-size: 27px;
+          margin: 24px 0 8px;
+          letter-spacing: -1px;
+        }
+
+        .mkTrainingItem p {
+          color: #aaa;
+          font-size: 13px;
+          line-height: 1.8;
+          max-width: 450px;
+        }
+
+        .mkTrainingItem small {
+          color: var(--orange);
+          font-size: 10px;
+          font-weight: 900;
+          letter-spacing: 3px;
+        }
+
+        .mkMembership {
+          padding: 110px 9%;
+          background: var(--cream);
+        }
+
+        .mkMembershipHead {
+          display: flex;
+          justify-content: space-between;
+          align-items: end;
+          gap: 30px;
           margin-bottom: 45px;
         }
 
-        .mkSectionHead h2 {
-          font-size: clamp(38px,5vw,65px);
-          letter-spacing: -3px;
-          line-height: .95;
-          margin: 15px 0 0;
+        .mkMembership h2 {
+          font-size: clamp(42px, 6vw, 76px);
+          line-height: .9;
+          letter-spacing: -5px;
+          margin: 18px 0 0;
         }
 
-        .mkSectionHead h2 span { color: var(--orange); }
+        .mkMembership h2 span { color: var(--orange); }
 
-        .mkSectionHead p {
-          color: #aaa;
-          max-width: 330px;
+        .mkMembershipHead p {
+          max-width: 300px;
+          color: #777;
           font-size: 13px;
           line-height: 1.8;
         }
 
-        .mkProgramGrid {
+        .mkPriceList { border-top: 2px solid #171717; }
+
+        .mkPriceRow {
           display: grid;
-          grid-template-columns: repeat(3,1fr);
-          gap: 18px;
-        }
-
-        .mkProgram {
-          min-height: 380px;
-          display: flex;
-          flex-direction: column;
-          justify-content: end;
-          padding: 28px;
-          position: relative;
-          isolation: isolate;
-          overflow: hidden;
-          background-size: cover;
-          background-position: center;
-        }
-
-        .mkProgram:before {
-          content: "";
-          position: absolute;
-          inset: 0;
-          z-index: -1;
-          background: linear-gradient(0deg,#090909 0%,#090909b5 35%,#09090905 100%);
-          transition: .3s;
-        }
-
-        .mkProgram:hover:before {
-          background: linear-gradient(0deg,#090909 0%,#09090985 55%,#09090900 100%);
-        }
-
-        .mkProgram:nth-child(1) {
-          background-image: url("https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=900&q=85");
-        }
-
-        .mkProgram:nth-child(2) {
-          background-image: url("https://images.unsplash.com/photo-1534258936925-c58bed479fcb?auto=format&fit=crop&w=900&q=85");
-        }
-
-        .mkProgram:nth-child(3) {
-          background-image: url("https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=900&q=85");
-        }
-
-        .mkProgram small {
-          color: var(--orange2);
-          font-weight: 900;
-          letter-spacing: 3px;
-          font-size: 10px;
-        }
-
-        .mkProgram h3 {
-          font-size: 27px;
-          margin: 13px 0 8px;
-          letter-spacing: -1px;
-        }
-
-        .mkProgram p {
-          color: #c5c5c5;
-          font-size: 12px;
-          line-height: 1.7;
-          margin: 0;
-        }
-
-        .mkPlans {
-          padding: 100px 8%;
-          background: var(--paper);
-        }
-
-        .mkPlans .mkSectionHead { color: var(--ink); }
-
-        .mkPlanGrid {
-          display: grid;
-          grid-template-columns: repeat(3,minmax(0,1fr));
-          gap: 16px;
-        }
-
-        .mkPlan {
-          padding: 30px;
-          background: white;
-          border-bottom: 4px solid #ddd;
-          transition: .25s;
-        }
-
-        .mkPlan:hover {
-          border-color: var(--orange);
-          transform: translateY(-6px);
-          box-shadow: 0 18px 35px #17171712;
-        }
-
-        .mkPlanTag {
-          color: var(--orange);
-          font-size: 10px;
-          font-weight: 1000;
-          letter-spacing: 2px;
-        }
-
-        .mkPlan h3 {
-          font-size: 20px;
-          min-height: 45px;
-          margin: 25px 0;
-        }
-
-        .mkPrice {
-          font-size: 39px;
-          font-weight: 1000;
-          letter-spacing: -2px;
-          margin-bottom: 25px;
-        }
-
-        .mkPrice small {
-          font-size: 10px;
-          color: #888;
-          letter-spacing: 0;
-        }
-
-        .mkPlan button {
-          width: 100%;
-          padding: 15px;
-          border: 0;
-          background: #1b1b1b;
-          color: white;
-          font-size: 10px;
-          font-weight: 900;
-          letter-spacing: 1px;
-          cursor: pointer;
-          transition: .2s;
-        }
-
-        .mkPlan button:hover {
-          background: var(--orange);
-          color: #171717;
-        }
-
-        .mkServices {
-          padding: 100px 8%;
-          background: #eee9e2;
-        }
-
-        .mkServiceList { border-top: 1px solid #c9c2b9; }
-
-        .mkService {
-          display: grid;
-          grid-template-columns: 65px 1fr auto auto;
+          grid-template-columns: 75px 1fr auto 155px;
           align-items: center;
-          gap: 25px;
-          padding: 25px 5px;
-          border-bottom: 1px solid #c9c2b9;
+          gap: 20px;
+          padding: 26px 5px;
+          border-bottom: 1px solid #c9c2b8;
           transition: .2s;
         }
 
-        .mkService:hover { padding-left: 15px; }
+        .mkPriceRow:hover {
+          padding-left: 17px;
+          background: #ebe5dc;
+        }
 
-        .mkServiceNum {
+        .mkPriceIndex {
           color: var(--orange);
-          font-weight: 1000;
           font-size: 13px;
+          font-weight: 1000;
         }
 
-        .mkService h3 {
-          font-size: 21px;
-          margin: 0 0 7px;
-        }
-
-        .mkService p {
+        .mkPriceRow h3 {
+          font-size: 22px;
           margin: 0;
-          color: #777;
-          font-size: 12px;
-          line-height: 1.6;
+          letter-spacing: -.5px;
         }
 
-        .mkService strong {
-          font-size: 18px;
+        .mkPriceAmount {
+          font-size: 26px;
+          font-weight: 1000;
+          letter-spacing: -1px;
           white-space: nowrap;
         }
 
-        .mkService button {
-          border: 1px solid #1b1b1b;
+        .mkPriceRow button {
+          border: 1px solid #171717;
           background: transparent;
-          color: #1b1b1b;
-          padding: 12px 15px;
+          padding: 14px 12px;
+          color: #171717;
           font-size: 9px;
-          font-weight: 900;
+          font-weight: 1000;
           letter-spacing: .5px;
           cursor: pointer;
         }
 
-        .mkService button:hover {
+        .mkPriceRow button:hover {
           background: var(--orange);
           border-color: var(--orange);
         }
 
-        .mkJoinBanner {
-          padding: 90px 9%;
+        .mkNoData {
+          padding: 25px 0;
+          color: #777;
+          border-bottom: 1px solid #ccc;
+          font-size: 14px;
+        }
+
+        .mkServices {
+          background: #191919;
+          color: white;
+          padding: 105px 9%;
+        }
+
+        .mkServicesHead {
+          margin-bottom: 45px;
+        }
+
+        .mkServices h2 {
+          font-size: clamp(42px, 6vw, 76px);
+          line-height: .9;
+          letter-spacing: -5px;
+          margin: 18px 0;
+        }
+
+        .mkServices h2 span { color: var(--orange); }
+
+        .mkServicesHead p {
+          color: #aaa;
+          font-size: 13px;
+          line-height: 1.8;
+          max-width: 480px;
+        }
+
+        .mkServiceRow {
+          display: grid;
+          grid-template-columns: 75px 1fr auto;
+          align-items: center;
+          gap: 20px;
+          padding: 25px 5px;
+          border-top: 1px solid #484848;
+        }
+
+        .mkServiceRow:last-child { border-bottom: 1px solid #484848; }
+
+        .mkServiceRow:hover { background: #222; }
+
+        .mkServiceRow > span {
+          color: var(--orange);
+          font-weight: 1000;
+          font-size: 13px;
+        }
+
+        .mkServiceRow h3 {
+          margin: 0 0 7px;
+          font-size: 22px;
+        }
+
+        .mkServiceRow p {
+          margin: 0;
+          color: #aaa;
+          font-size: 12px;
+          line-height: 1.7;
+        }
+
+        .mkServiceRow button {
+          border: 0;
+          border-bottom: 2px solid var(--orange);
+          background: transparent;
+          color: white;
+          padding: 12px 0;
+          font-size: 10px;
+          font-weight: 900;
+          cursor: pointer;
+        }
+
+        .mkFinal {
+          min-height: 420px;
+          padding: 85px 9%;
+          color: white;
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 30px;
-          color: white;
           background:
-            linear-gradient(90deg,#171717f5,#171717b5),
-            url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1800&q=85") center/cover;
+            linear-gradient(90deg, #111 0%, #111e 55%, #1119),
+            url("${photos.hero}") center/cover;
         }
 
-        .mkJoinBanner small {
-          color: var(--orange2);
-          font-size: 10px;
-          font-weight: 900;
-          letter-spacing: 4px;
+        .mkFinal h2 {
+          font-size: clamp(42px, 6vw, 76px);
+          line-height: .9;
+          letter-spacing: -4px;
+          margin: 20px 0;
         }
 
-        .mkJoinBanner h2 {
-          font-size: clamp(38px,5vw,62px);
-          letter-spacing: -3px;
-          line-height: .98;
-          margin: 17px 0;
-        }
+        .mkFinal h2 span { color: var(--orange); }
 
-        .mkJoinBanner p {
+        .mkFinal p {
           color: #ccc;
           font-size: 13px;
           line-height: 1.8;
-          max-width: 500px;
+          max-width: 440px;
         }
 
         .mkFooter {
-          padding: 40px 8%;
-          background: #141414;
+          background: #111;
           color: #aaa;
+          padding: 35px 9%;
           display: flex;
-          justify-content: space-between;
           align-items: center;
-          gap: 25px;
+          justify-content: space-between;
+          gap: 20px;
           font-size: 11px;
-          line-height: 1.8;
         }
 
         .mkFooter strong {
-          display: block;
           color: white;
-          font-size: 27px;
-          letter-spacing: -1px;
+          font-size: 28px;
+          letter-spacing: -2px;
         }
 
         .mkFooter strong span { color: var(--orange); }
+        .mkFooter a { color: var(--orangeLight); font-weight: 900; }
 
-        .mkFooter a {
-          color: var(--orange2);
-          font-weight: 900;
-          text-decoration: none;
+        .mkLoginBand {
+          padding: 40px 9%;
+          background: #242424;
+          color: white;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 20px;
         }
 
-        .mkBottomNav { display: none; }
+        .mkLoginBand h3 { margin: 0 0 7px; font-size: 23px; }
+        .mkLoginBand p { color: #aaa; font-size: 12px; margin: 0; }
+
+        .mkLoginBand a {
+          color: var(--orange);
+          font-size: 11px;
+          font-weight: 1000;
+          border-bottom: 1px solid var(--orange);
+          padding: 10px 0;
+        }
+
+        .mkBottom {
+          display: none;
+        }
 
         .mkModal {
           position: fixed;
           inset: 0;
           z-index: 100;
           background: #000d;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 18px;
-          backdrop-filter: blur(8px);
+          display: grid;
+          place-items: center;
+          padding: 16px;
+          backdrop-filter: blur(7px);
         }
 
         .mkForm {
-          background: var(--paper);
-          color: var(--ink);
-          width: 100%;
-          max-width: 460px;
-          padding: 35px;
-          position: relative;
-          border-top: 6px solid var(--orange);
+          width: min(100%, 460px);
           max-height: 92svh;
           overflow-y: auto;
+          background: var(--cream);
+          color: #171717;
+          padding: 32px;
+          border-top: 6px solid var(--orange);
+          position: relative;
         }
 
         .mkForm h2 {
-          font-size: 33px;
-          margin: 10px 0 25px;
+          font-size: 34px;
+          margin: 10px 0 24px;
         }
 
         .mkForm label {
@@ -668,384 +677,378 @@ export default function Home() {
           border-color: var(--orange);
         }
 
-        .mkFormSubmit { width: 100%; margin-top: 12px; }
-
-        .mkFormNote {
-          display: block;
-          text-align: center;
-          margin-top: 15px;
-          color: #777;
-          font-size: 10px;
-          line-height: 1.7;
-        }
+        .mkForm .mkPrimary { width: 100%; }
 
         .mkClose {
           position: absolute;
-          top: 9px;
-          right: 15px;
+          right: 13px;
+          top: 8px;
           border: 0;
           background: none;
           font-size: 30px;
           cursor: pointer;
         }
 
-        @media(max-width:850px) {
-          .mkHeader { padding: 0 5%; }
-          .mkLinks { gap: 15px; }
-          .mkLinks a { font-size: 9px; }
-          .mkIntro { gap: 35px; padding: 75px 6%; }
-          .mkPlanGrid { grid-template-columns: repeat(2,1fr); }
-          .mkPrograms,.mkPlans,.mkServices { padding: 75px 6%; }
+        .mkFormNote {
+          display: block;
+          color: #777;
+          font-size: 10px;
+          line-height: 1.7;
+          text-align: center;
+          margin-top: 15px;
         }
 
-        @media(max-width:600px) {
-          .mkSite { padding-bottom: 65px; }
+        @media(max-width: 850px) {
+          .mkMenu { gap: 15px; }
+          .mkMenu a { font-size: 9px; }
+          .mkAbout { padding: 80px 6%; gap: 5%; }
+          .mkTraining, .mkMembership, .mkServices { padding: 80px 6%; }
+        }
 
-          .mkHeader { height: 68px; padding: 0 19px; }
-          .mkBrand { font-size: 24px; }
-          .mkLinks { display: none; }
+        @media(max-width: 600px) {
+          .mkNew { padding-bottom: 65px; }
+          .mkTop { height: 65px; padding: 0 18px; }
+          .mkLogo { font-size: 25px; }
+          .mkMenu { display: none; }
 
-          .mkMobileJoin {
+          .mkMobileCta {
             display: block;
-            padding: 12px 15px;
             background: var(--orange);
             color: #171717;
+            padding: 12px 15px;
             font-size: 10px;
             font-weight: 1000;
-            text-decoration: none;
           }
 
           .mkHero {
             height: auto;
-            min-height: 690px;
-            padding: 85px 24px 95px;
-            background-position: 58% center;
+            min-height: 700px;
+            padding: 80px 23px 95px;
+            background-position: 57% center;
             background-image:
-              linear-gradient(90deg,#111d,#1119 65%,#1115),
-              linear-gradient(0deg,#1119,transparent),
-              url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1100&q=85");
+              linear-gradient(90deg, #101010ee, #10101088 75%, #10101055),
+              linear-gradient(0deg, #10101099, transparent),
+              url("${photos.hero}");
           }
 
-          .mkEyebrow { font-size: 9px; letter-spacing: 3px; }
-          .mkHero h1 { font-size: clamp(76px,19vw,105px); letter-spacing: -6px; }
-          .mkHero h2 { font-size: 11px; letter-spacing: 4px; margin: 27px 0 17px; }
-          .mkHeroText { font-size: 14px; max-width: 310px; }
-          .mkHeroSide { right: 14px; bottom: 20px; font-size: 8px; }
+          .mkOverline { font-size: 9px; letter-spacing: 3px; }
+          .mkHero h1 { font-size: clamp(75px, 19vw, 105px); letter-spacing: -6px; }
+          .mkHero h2 { font-size: 11px; letter-spacing: 4px; margin-top: 28px; }
+          .mkHero p { font-size: 14px; max-width: 300px; }
+          .mkHeroMark { right: 12px; bottom: 18px; font-size: 8px; }
 
-          .mkTicker {
-            padding: 17px 15px;
-            gap: 12px;
+          .mkMovingLine {
+            padding: 16px 12px;
             font-size: 8px;
+            gap: 12px;
             letter-spacing: .7px;
           }
 
-          .mkIntro {
-            grid-template-columns: 1fr;
+          .mkAbout {
+            display: flex;
+            flex-direction: column;
             padding: 65px 22px;
             gap: 30px;
           }
 
-          .mkIntroImage { min-height: 350px; order: 2; }
-          .mkIntro h2 { font-size: 45px; }
+          .mkAboutPhoto { height: 350px; width: 100%; order: 2; }
+          .mkAbout h2 { font-size: 45px; }
+          .mkAbout p { font-size: 14px; }
 
-          .mkPrograms,.mkPlans,.mkServices { padding: 68px 21px; }
+          .mkTraining, .mkMembership, .mkServices { padding: 70px 22px; }
 
-          .mkSectionHead {
+          .mkTrainingHead, .mkMembershipHead {
             display: block;
-            margin-bottom: 30px;
+            margin-bottom: 32px;
           }
 
-          .mkSectionHead h2 { font-size: 43px; }
-          .mkSectionHead p { margin-top: 20px; }
+          .mkTraining h2, .mkMembership h2, .mkServices h2 {
+            font-size: 45px;
+            letter-spacing: -3px;
+          }
 
-          .mkProgramGrid { grid-template-columns: 1fr; gap: 12px; }
-          .mkProgram { min-height: 310px; }
+          .mkTrainingHead p, .mkMembershipHead p { margin-top: 20px; }
 
-          .mkPlanGrid { grid-template-columns: 1fr; }
-          .mkPlan { padding: 25px; }
-          .mkPlan h3 { min-height: auto; }
+          .mkTrainingRows { grid-template-columns: 1fr; gap: 38px; }
+          .mkTrainingImage { height: 300px; }
+          .mkTrainingItem h3 { font-size: 23px; }
 
-          .mkService {
+          .mkPriceRow {
+            grid-template-columns: 32px 1fr auto;
+            gap: 10px;
+            padding: 22px 0;
+          }
+
+          .mkPriceRow h3 { font-size: 16px; }
+          .mkPriceAmount { font-size: 19px; }
+          .mkPriceRow button {
+            grid-column: 2 / 4;
+            justify-self: start;
+            padding: 10px 12px;
+            margin-top: 3px;
+          }
+
+          .mkServiceRow {
             grid-template-columns: 35px 1fr;
             gap: 12px;
-            padding: 20px 0;
+            padding: 22px 0;
           }
 
-          .mkService strong {
-            grid-column: 2;
-            font-size: 17px;
-          }
-
-          .mkService button {
+          .mkServiceRow h3 { font-size: 18px; }
+          .mkServiceRow button {
             grid-column: 2;
             justify-self: start;
           }
 
-          .mkService h3 { font-size: 18px; }
-
-          .mkJoinBanner {
+          .mkFinal {
+            min-height: 420px;
             padding: 65px 23px;
             display: block;
           }
 
-          .mkJoinBanner h2 { font-size: 44px; }
-          .mkJoinBanner .mkButton { margin-top: 18px; }
+          .mkFinal h2 { font-size: 47px; }
+          .mkFinal .mkPrimary { margin-top: 15px; }
 
-          .mkFooter {
+          .mkLoginBand {
             padding: 30px 22px;
             display: block;
           }
 
-          .mkFooter a { display: inline-block; margin-top: 20px; }
+          .mkLoginBand a {
+            display: inline-block;
+            margin-top: 17px;
+          }
 
-          .mkBottomNav {
+          .mkFooter {
+            display: block;
+            padding: 30px 22px;
+            line-height: 2;
+          }
+
+          .mkFooter a { display: inline-block; margin-top: 15px; }
+
+          .mkBottom {
             display: grid;
-            grid-template-columns: repeat(4,1fr);
+            grid-template-columns: repeat(4, 1fr);
             position: fixed;
             left: 0;
             right: 0;
             bottom: 0;
             height: 65px;
-            z-index: 60;
+            z-index: 50;
             background: #171717;
-            border-top: 1px solid #383838;
+            border-top: 1px solid #444;
             padding-bottom: env(safe-area-inset-bottom);
           }
 
-          .mkBottomNav a {
+          .mkBottom a {
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             gap: 5px;
             color: #ddd;
-            text-decoration: none;
             font-size: 9px;
             font-weight: 800;
           }
 
-          .mkBottomNav span {
-            color: var(--orange);
-            font-size: 19px;
-          }
-
-          .mkForm { padding: 30px 22px; }
+          .mkBottom span { color: var(--orange); font-size: 19px; }
+          .mkForm { padding: 28px 21px; }
         }
       `}</style>
 
-      <header className="mkHeader">
-        <a href="#home" className="mkBrand">
+      <header className="mkTop">
+        <a href="#home" className="mkLogo">
           MK <span>GYM.</span>
           <small>MY LIFE. MY STYLE.</small>
         </a>
 
-        <nav className="mkLinks">
+        <nav className="mkMenu">
           <a href="#home">HOME</a>
           <a href="#about">ABOUT</a>
-          <a href="#programs">TRAINING</a>
+          <a href="#training">TRAINING</a>
           <a href="#membership">MEMBERSHIP</a>
           <a href="/login">MEMBER LOGIN</a>
-          <a href="#membership" className="mkNavJoin">JOIN NOW ↗</a>
+          <a href="#membership" className="mkNavCta">JOIN NOW ↗</a>
         </nav>
 
-        <a href="#membership" className="mkMobileJoin">JOIN NOW ↗</a>
+        <a href="#membership" className="mkMobileCta">JOIN NOW ↗</a>
       </header>
 
       <section className="mkHero" id="home">
         <div className="mkHeroContent">
-          <p className="mkEyebrow">TRAIN HARDER. LIVE STRONGER.</p>
-          <h1>NO <span>LIMITS.</span></h1>
+          <div className="mkOverline">WELCOME TO THE STRONG SIDE</div>
+          <h1>BUILT <span>STRONG.</span></h1>
           <h2>MY LIFE. MY STYLE.</h2>
-          <p className="mkHeroText">
-            Your goals deserve more than excuses. Build strength,
-            improve your fitness and become a stronger version of yourself.
-            Your journey starts here.
+          <p>
+            No shortcuts. No excuses. Just hard work, consistency
+            and a stronger version of you. Your fitness journey
+            starts at MK GYM.
           </p>
-          <button className="mkButton" onClick={() => setJoin(true)}>
-            START YOUR JOURNEY <span>↗</span>
+          <button className="mkPrimary" onClick={() => setJoin(true)}>
+            START YOUR JOURNEY &nbsp; ↗
           </button>
         </div>
-        <div className="mkHeroSide">STRENGTH IS BUILT HERE</div>
+        <div className="mkHeroMark">STRENGTH • DISCIPLINE • RESULTS</div>
       </section>
 
-      <div className="mkTicker">
-        <span>STRENGTH</span>
-        <span>✦</span>
-        <span>DISCIPLINE</span>
-        <span>✦</span>
-        <span>PERFORMANCE</span>
-        <span>✦</span>
-        <span>RESULTS</span>
+      <div className="mkMovingLine">
+        <span>STRENGTH</span><span>✦</span>
+        <span>DISCIPLINE</span><span>✦</span>
+        <span>PERFORMANCE</span><span>✦</span>
+        <span>NO EXCUSES</span>
       </div>
 
-      <section className="mkIntro" id="about">
-        <div className="mkIntroImage">
-          <div className="mkImageLabel">YOUR FITNESS. YOUR RULES.</div>
+      <section className="mkAbout" id="about">
+        <div className="mkAboutPhoto">
+          <div className="mkPhotoStamp">YOUR TIME. YOUR TRANSFORMATION.</div>
         </div>
 
         <div>
-          <small className="mkSectionTag">WELCOME TO MK GYM</small>
-          <h2>BUILT BY <span>DISCIPLINE.</span> DRIVEN BY YOU.</h2>
-          <div className="mkIntroLine" />
+          <div className="mkKicker">THE MK GYM EXPERIENCE</div>
+          <h2>MORE THAN A <span>GYM.</span></h2>
           <p>
-            Fitness is not just about lifting weights. It is about
-            consistency, confidence and becoming better every day.
-            At MK GYM, take the next step towards your fitness goals.
+            Fitness is built one day at a time. Train with purpose,
+            stay consistent and push beyond your limits.
           </p>
           <p>
-            Whether you are starting your journey or taking your training
-            to the next level, make every workout count.
+            Whether you are beginning your fitness journey or
+            improving your strength, make every workout count.
           </p>
-          <button className="mkButton" onClick={() => setJoin(true)}>
-            JOIN THE MOVEMENT ↗
-          </button>
+          <div className="mkBigNumber">
+            100%<small>COMMITMENT STARTS WITH YOU</small>
+          </div>
         </div>
       </section>
 
-      <section className="mkPrograms" id="programs">
-        <div className="mkSectionHead">
+      <section className="mkTraining" id="training">
+        <div className="mkTrainingHead">
           <div>
-            <small className="mkSectionTag">THE TRAINING FLOOR</small>
-            <h2>FIND YOUR <span>STRENGTH.</span></h2>
+            <div className="mkKicker">THE TRAINING FLOOR</div>
+            <h2>TRAIN WITH <span>PURPOSE.</span></h2>
           </div>
           <p>
-            Set your target. Follow your routine. Put in the work.
-            Every rep takes you closer to your goal.
+            Focus on your form. Challenge your limits.
+            Build strength with every session.
           </p>
         </div>
 
-        <div className="mkProgramGrid">
-          <article className="mkProgram">
+        <div className="mkTrainingRows">
+          <article className="mkTrainingItem">
+            <div className="mkTrainingImage one" />
             <small>01 / STRENGTH</small>
             <h3>WEIGHT TRAINING</h3>
-            <p>Build strength, improve form and train with purpose.</p>
+            <p>Build strength, improve your form and train with purpose.</p>
           </article>
-          <article className="mkProgram">
+
+          <article className="mkTrainingItem">
+            <div className="mkTrainingImage two" />
             <small>02 / FITNESS</small>
-            <h3>BODY FITNESS</h3>
-            <p>Work towards better stamina, conditioning and fitness.</p>
-          </article>
-          <article className="mkProgram">
-            <small>03 / PERSONAL</small>
-            <h3>YOUR TRANSFORMATION</h3>
-            <p>Stay consistent and keep moving towards your goals.</p>
+            <h3>FITNESS & CONDITIONING</h3>
+            <p>Work towards better stamina, fitness and consistency.</p>
           </article>
         </div>
       </section>
 
-      <section className="mkPlans" id="membership">
-        <div className="mkSectionHead">
+      <section className="mkMembership" id="membership">
+        <div className="mkMembershipHead">
           <div>
-            <small className="mkSectionTag">MEMBERSHIP OPTIONS</small>
-            <h2>YOUR NEXT LEVEL <span>STARTS HERE.</span></h2>
+            <div className="mkKicker">MEMBERSHIP OPTIONS</div>
+            <h2>MAKE YOUR <span>MOVE.</span></h2>
           </div>
           <p>
-            Choose the membership that suits your routine.
-            Contact us for admission and plan details.
+            Choose your membership and take the next step.
+            Select a plan to enquire directly on WhatsApp.
           </p>
         </div>
 
-        <div className="mkPlanGrid">
-          {plans.map((p: any, index: number) => (
-            <article className="mkPlan" key={p.name}>
-              <div className="mkPlanTag">
-                MK GYM / {String(index + 1).padStart(2, "0")}
-              </div>
+        <div className="mkPriceList">
+          {plans.length ? plans.map((p: any, index: number) => (
+            <div className="mkPriceRow" key={p.name}>
+              <span className="mkPriceIndex">
+                {String(index + 1).padStart(2, "0")}
+              </span>
               <h3>{p.name}</h3>
-              <div className="mkPrice">
+              <div className="mkPriceAmount">
                 ₹{Number(p.price).toLocaleString("en-IN")}
-                <small> / plan</small>
               </div>
-              <button
-                onClick={() => {
-                  setForm((f) => ({ ...f, plan: p.name }));
-                  setJoin(true);
-                }}
-              >
-                SELECT THIS PLAN ↗
+              <button onClick={() => {
+                setForm((f) => ({ ...f, plan: p.name }));
+                setJoin(true);
+              }}>
+                ENQUIRE NOW ↗
               </button>
-            </article>
-          ))}
+            </div>
+          )) : (
+            <div className="mkNoData">Membership plans will be updated soon. Contact the gym for details.</div>
+          )}
         </div>
       </section>
 
       <section className="mkServices" id="services">
-        <div className="mkSectionHead">
-          <div>
-            <small className="mkSectionTag">MORE THAN A WORKOUT</small>
-            <h2>TRAINING & <span>FITNESS ESSENTIALS.</span></h2>
-          </div>
+        <div className="mkServicesHead">
+          <div className="mkKicker">WHAT'S AVAILABLE AT MK GYM</div>
+          <h2>YOUR FITNESS. <span>YOUR WAY.</span></h2>
           <p>
-            Explore available services and fitness essentials.
-            Ask our team for current availability.
+            Explore gym services and available fitness essentials.
+            Contact us for details and availability.
           </p>
         </div>
 
-        <div className="mkServiceList">
-          {visibleServices.map((s: any, index: number) => (
-            <article className="mkService" key={s.id || s.name}>
-              <div className="mkServiceNum">
-                {String(index + 1).padStart(2, "0")}
-              </div>
-              <div>
-                <h3>{s.name}</h3>
-                <p>{s.description}</p>
-              </div>
-              {s.price !== null && s.price !== undefined ? (
-                <strong>₹{Number(s.price).toLocaleString("en-IN")}</strong>
-              ) : (
-                <strong>ENQUIRE</strong>
-              )}
-              <button onClick={() => askWhatsApp(
-                `Hello MK GYM, I want details about ${s.name}. Please contact me.`
-              )}>
-                ASK ON WHATSAPP ↗
-              </button>
-            </article>
-          ))}
-        </div>
+        {services.length ? services.map((s, index) => (
+          <article className="mkServiceRow" key={s.id}>
+            <span>{String(index + 1).padStart(2, "0")}</span>
+            <div>
+              <h3>{s.name}</h3>
+              <p>{s.description}</p>
+            </div>
+            <button onClick={() => askWhatsApp(
+              `Hello MK GYM, I want details about ${s.name}. Please contact me.`
+            )}>
+              ASK DETAILS ↗
+            </button>
+          </article>
+        )) : (
+          <div className="mkNoData">
+            Services will be updated soon. Contact MK GYM for information.
+          </div>
+        )}
       </section>
 
-      <section className="mkJoinBanner">
+      <section className="mkFinal">
         <div>
-          <small>IT'S YOUR TIME</small>
-          <h2>STOP WAITING.<br />START TRAINING.</h2>
+          <div className="mkKicker">YOUR TIME IS NOW</div>
+          <h2>STOP WAITING.<br /><span>START TRAINING.</span></h2>
           <p>
-            Take the first step today. Contact MK GYM and ask about
-            membership, training and available services.
+            Take the first step towards your fitness goals.
+            Contact MK GYM for membership and admission details.
           </p>
         </div>
-        <button className="mkButton" onClick={() => setJoin(true)}>
+        <button className="mkPrimary" onClick={() => setJoin(true)}>
           JOIN MK GYM ↗
         </button>
       </section>
 
-      <section className="mkJoinBanner" id="member" style={{ background: "#242424", paddingTop: 45, paddingBottom: 45 }}>
+      <section className="mkLoginBand">
         <div>
-          <small>MEMBER ACCESS</small>
-          <h2 style={{ fontSize: "clamp(30px,4vw,44px)" }}>YOUR TRAINING. YOUR PROGRESS.</h2>
-          <p>
-            View your attendance, fee history and membership details
-            through your secure member account.
-          </p>
+          <h3>ALREADY A MEMBER?</h3>
+          <p>Access your attendance, membership and fee details.</p>
         </div>
-        <a href="/login" className="mkButton">MEMBER LOGIN ↗</a>
+        <a href="/login">MEMBER LOGIN ↗</a>
       </section>
 
       <footer className="mkFooter">
         <div>
-          <strong>MK <span>GYM.</span></strong>
+          <strong>MK <span>GYM.</span></strong><br />
           MY LIFE. MY STYLE.
         </div>
-        <a href={`https://wa.me/${wa}`}>
-          WHATSAPP: 7300146231 ↗
-        </a>
+        <a href={`https://wa.me/${wa}`}>WHATSAPP: 7300146231 ↗</a>
       </footer>
 
-      <nav className="mkBottomNav">
+      <nav className="mkBottom">
         <a href="#home"><span>⌂</span>Home</a>
-        <a href="#programs"><span>✦</span>Training</a>
-        <a href="#membership"><span>▣</span>Plans</a>
+        <a href="#training"><span>✦</span>Training</a>
+        <a href="#membership"><span>₹</span>Plans</a>
         <a href="/login"><span>♙</span>Login</a>
       </nav>
 
@@ -1054,15 +1057,8 @@ export default function Home() {
           if (e.target === e.currentTarget) setJoin(false);
         }}>
           <form className="mkForm" onSubmit={sendJoin}>
-            <button
-              type="button"
-              className="mkClose"
-              onClick={() => setJoin(false)}
-            >
-              ×
-            </button>
-
-            <p className="mkEyebrow">MEMBERSHIP ENQUIRY</p>
+            <button type="button" className="mkClose" onClick={() => setJoin(false)}>×</button>
+            <div className="mkKicker">MEMBERSHIP ENQUIRY</div>
             <h2>JOIN MK GYM.</h2>
 
             <label>
@@ -1110,13 +1106,12 @@ export default function Home() {
               </select>
             </label>
 
-            <button className="mkButton mkFormSubmit" type="submit">
+            <button className="mkPrimary" type="submit">
               CONTINUE ON WHATSAPP ↗
             </button>
 
             <small className="mkFormNote">
-              Your details will be filled into WhatsApp.
-              Press Send there to complete your enquiry.
+              Your details will be filled into WhatsApp. Press Send there to complete your enquiry.
             </small>
           </form>
         </div>
