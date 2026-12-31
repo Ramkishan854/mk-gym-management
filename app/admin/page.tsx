@@ -183,7 +183,6 @@ export default function Admin() {
     setSavingMember(false);
   }
 
-  // Remove = soft remove. Database record and history stay safe.
   async function removeMember(id: string) {
     const member = members.find((m) => m.id === id);
 
@@ -213,7 +212,6 @@ export default function Admin() {
     await load();
   }
 
-  // Permanent delete = remove member and login, only if no history exists.
   async function deleteMember(id: string) {
     const member = members.find((m) => m.id === id);
 
@@ -1000,6 +998,12 @@ export default function Admin() {
 
               <button className="goldBtn">SAVE MEMBER ISSUE</button>
             </form>
+
+            <div style={{ margin: "18px 0 24px" }}>
+              <a className="goldBtn" href="/admin/consumption-dues">
+                VIEW ALL PRODUCT DUES →
+              </a>
+            </div>
 
             <DataTable
               headers={["Member", "Item", "Quantity", "Amount", "Date"]}
