@@ -1000,3 +1000,172 @@
     font-size: 27px;
   }
 }
+
+/* =========================================
+   MK GYM - PREMIUM MEMBERSHIP 3D DESIGN
+   MOBILE: 2 CARDS PER ROW
+========================================= */
+
+.mkCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  perspective: 1200px;
+}
+
+.mkCard {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  animation: mkMembershipEnter 0.75s ease both;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.mkCard:nth-child(2) { animation-delay: 0.08s; }
+.mkCard:nth-child(3) { animation-delay: 0.16s; }
+.mkCard:nth-child(4) { animation-delay: 0.24s; }
+.mkCard:nth-child(5) { animation-delay: 0.32s; }
+.mkCard:nth-child(6) { animation-delay: 0.40s; }
+
+@keyframes mkMembershipEnter {
+  from {
+    opacity: 0;
+    transform: translateY(28px) rotateX(8deg) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0) scale(1);
+  }
+}
+
+.mkCard:hover {
+  transform: translateY(-8px) rotateX(2deg) rotateY(-1deg);
+  border-color: #ff963e;
+  box-shadow:
+    0 20px 38px rgba(244, 119, 33, 0.18),
+    0 8px 18px rgba(0, 0, 0, 0.4);
+}
+
+.mkCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255,255,255,0.08),
+    transparent 40%,
+    transparent 70%,
+    rgba(244,119,33,0.08)
+  );
+}
+
+.mkCardIcon,
+.mkCard h3,
+.mkCard .mkPriceBox,
+.mkCard .mkMuted,
+.mkCard .mkButton {
+  position: relative;
+  z-index: 1;
+}
+
+/* MOBILE MEMBERSHIP DESIGN */
+@media (max-width: 600px) {
+
+  .mkCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 13px;
+  }
+
+  .mkCard {
+    padding: 19px 15px;
+    border-radius: 17px;
+    min-width: 0;
+  }
+
+  .mkCard h3 {
+    font-size: clamp(15px, 4vw, 18px);
+    line-height: 1.4;
+    min-height: 48px;
+  }
+
+  .mkPrice {
+    font-size: clamp(27px, 7vw, 33px);
+    line-height: 1.2;
+  }
+
+  .mkPriceOffer {
+    justify-content: flex-start;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .mkOldPrice {
+    font-size: 13px;
+  }
+
+  .mkDiscount {
+    font-size: 8px;
+    padding: 4px 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .mkCard .mkMuted {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .mkCard .mkButton {
+    width: 100%;
+    min-height: 45px;
+    padding: 10px 7px;
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  .mkBest:before {
+    right: -29px;
+    top: 13px;
+    font-size: 7px;
+    padding: 4px 32px;
+  }
+}
+
+/* SMALL MOBILE SCREENS */
+@media (max-width: 360px) {
+
+  .mkCards {
+    gap: 10px;
+  }
+
+  .mkCard {
+    padding: 17px 12px;
+  }
+
+  .mkCard h3 {
+    font-size: 15px;
+  }
+
+  .mkPrice {
+    font-size: 27px;
+  }
+
+  .mkCard .mkButton {
+    font-size: 10px;
+  }
+}
+
+/* ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+  .mkCard {
+    animation: none;
+    transition: none;
+  }
+}
