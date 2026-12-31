@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase-browser";
 import type { Member } from "@/lib/types";
 
+type Plan = { name: string; price: number };
+
 const tabs = [
   "Overview",
   "Members",
@@ -13,6 +15,15 @@ const tabs = [
   "Consumption",
   "Services",
   "Settings",
+];
+
+const defaultPlans: Plan[] = [
+  { name: "1 Month Membership", price: 450 },
+  { name: "3 Months Membership", price: 1200 },
+  { name: "6 Months Membership", price: 2100 },
+  { name: "1 Year Membership", price: 4800 },
+  { name: "3 Months Transformation", price: 2000 },
+  { name: "6 Months Transformation", price: 4000 },
 ];
 
 export default function Admin() {
@@ -30,6 +41,10 @@ export default function Admin() {
 
   const [savingMember, setSavingMember] = useState(false);
   const [deletingMember, setDeletingMember] = useState("");
+  const [savingPlans, setSavingPlans] = useState(false);
+  const [membershipPlans, setMembershipPlans] = useState<Plan[]>(defaultPlans);
+  const [newPlanName, setNewPlanName] = useState("");
+  const [newPlanPrice, setNewPlanPrice] = useState("");
 
   const [memberForm, setMemberForm] = useState({
     full_name: "",
@@ -96,7 +111,7 @@ export default function Admin() {
 
     setRole(profile.role);
 
-    const [m, i, s, a, p, c] = await Promise.all([
+    const [m, i, s, a, p, c, planSetting] = await Promise.all([
       sb.from("members").select("*").order("created_at", { ascending: false }),
       sb.from("inventory").select("*").order("item_name"),
       sb.from("services").select("*").order("sort_order"),
@@ -115,6 +130,11 @@ export default function Admin() {
         .select("*,members(full_name)")
         .order("consumed_at", { ascending: false })
         .limit(100),
+      sb
+        .from("settings")
+        .select("value")
+        .eq("key", "membership_plans")
+        .maybeSingle(),
     ]);
 
     setMembers(m.data ?? []);
@@ -123,6 +143,22 @@ export default function Admin() {
     setAttendance(a.data ?? []);
     setPayments(p.data ?? []);
     setConsumption(c.data ?? []);
+
+    if (Array.isArray(planSetting.data?.value)) {
+      const validPlans = planSetting.data.value
+        .filter(
+          (plan: any) =>
+            plan &&
+            typeof plan.name === "string" &&
+            Number.isFinite(Number(plan.price))
+        )
+        .map((plan: any) => ({
+          name: plan.name,
+          price: Number(plan.price),
+        }));
+
+      if (validPlans.length) setMembershipPlans(validPlans);
+    }
 
     setLoading(false);
   }
@@ -185,7 +221,6 @@ export default function Admin() {
 
   async function removeMember(id: string) {
     const member = members.find((m) => m.id === id);
-
     if (!member) return;
 
     if (
@@ -214,7 +249,6 @@ export default function Admin() {
 
   async function deleteMember(id: string) {
     const member = members.find((m) => m.id === id);
-
     if (!member) return;
 
     const confirmed = confirm(
@@ -285,7 +319,6 @@ export default function Admin() {
     e.preventDefault();
 
     const m = members.find((x) => x.id === selectedMember);
-
     if (!m) return;
 
     const amount = Number(payAmount);
@@ -322,6 +355,29 @@ export default function Admin() {
 
     setMsg(error?.message || "Stock item added.");
     await load();
+  }
+
+  async function editInventoryPrice(item: any) {
+    const raw = prompt(
+      `New selling price for ${item.item_name}:`,
+      String(item.sell_price ?? 0)
+    );
+
+    if (raw === null) return;
+
+    const price = Number(raw);
+    if (!Number.isFinite(price) || price < 0) {
+      setMsg("Please enter a valid selling price.");
+      return;
+    }
+
+    const { error } = await sb
+      .from("inventory")
+      .update({ sell_price: price })
+      .eq("id", item.id);
+
+    setMsg(error?.message || `${item.item_name} selling price updated.`);
+    if (!error) await load();
   }
 
   async function stockMove(item: any, kind: "in" | "out") {
@@ -377,11 +433,39 @@ export default function Admin() {
     await load();
   }
 
+  async function editServicePrice(service: any) {
+    const current = service.price === null ? "" : String(service.price);
+    const raw = prompt(
+      `New price for ${service.name} (blank = no price):`,
+      current
+    );
+
+    if (raw === null) return;
+
+    const trimmed = raw.trim();
+    let price: number | null = null;
+
+    if (trimmed !== "") {
+      price = Number(trimmed);
+      if (!Number.isFinite(price) || price < 0) {
+        setMsg("Please enter a valid service price.");
+        return;
+      }
+    }
+
+    const { error } = await sb
+      .from("services")
+      .update({ price })
+      .eq("id", service.id);
+
+    setMsg(error?.message || `${service.name} price updated.`);
+    if (!error) await load();
+  }
+
   async function recordConsumption(e: React.FormEvent) {
     e.preventDefault();
 
     const item = inventory.find((x) => x.id === consumeItem);
-
     if (!item || !selectedMember) return;
 
     const qty = Number(consumeQty);
@@ -417,15 +501,107 @@ export default function Admin() {
     await load();
   }
 
+  function updatePlan(index: number, field: "name" | "price", value: string) {
+    setMembershipPlans((old) =>
+      old.map((plan, i) =>
+        i === index
+          ? {
+              ...plan,
+              [field]: field === "price" ? Number(value) : value,
+            }
+          : plan
+      )
+    );
+  }
+
+  function removePlan(index: number) {
+    const plan = membershipPlans[index];
+    if (!confirm(`Remove "${plan.name}" from the public membership plans?`)) {
+      return;
+    }
+
+    setMembershipPlans((old) => old.filter((_, i) => i !== index));
+  }
+
+  function addPlan() {
+    const name = newPlanName.trim();
+    const price = Number(newPlanPrice);
+
+    if (!name) {
+      setMsg("Please enter a membership plan name.");
+      return;
+    }
+
+    if (!newPlanPrice.trim() || !Number.isFinite(price) || price < 0) {
+      setMsg("Please enter a valid membership plan price.");
+      return;
+    }
+
+    if (
+      membershipPlans.some(
+        (plan) => plan.name.toLowerCase() === name.toLowerCase()
+      )
+    ) {
+      setMsg("A plan with this name already exists.");
+      return;
+    }
+
+    setMembershipPlans((old) => [...old, { name, price }]);
+    setNewPlanName("");
+    setNewPlanPrice("");
+    setMsg("Plan added. Press SAVE MEMBERSHIP PRICES to publish it.");
+  }
+
+  async function saveMembershipPlans() {
+    const cleaned = membershipPlans.map((plan) => ({
+      name: plan.name.trim(),
+      price: Number(plan.price),
+    }));
+
+    if (
+      !cleaned.length ||
+      cleaned.some(
+        (plan) =>
+          !plan.name ||
+          !Number.isFinite(plan.price) ||
+          plan.price < 0
+      )
+    ) {
+      setMsg("Please check all plan names and prices before saving.");
+      return;
+    }
+
+    setSavingPlans(true);
+    setMsg("");
+
+    const { error } = await sb.from("settings").upsert(
+      {
+        key: "membership_plans",
+        value: cleaned,
+      },
+      { onConflict: "key" }
+    );
+
+    if (error) {
+      setMsg(
+        `Could not save membership prices: ${error.message}. Check that the owner account has permission to update the settings table.`
+      );
+    } else {
+      setMsg(
+        "Membership prices saved. The public website will show the updated prices after it reloads."
+      );
+    }
+
+    setSavingPlans(false);
+  }
+
   const due = members.filter(
     (m) => Number(m.due_amount) > 0 && m.status === "active"
   );
 
   function reminderLink(m: Member) {
     const phone = m.phone.replace(/\D/g, "");
-
     const text = `Hello ${m.full_name}, MK GYM fee reminder: ₹${m.due_amount} is pending. Please contact us to clear your dues. Thank you.`;
-
     return `https://wa.me/91${phone}?text=${encodeURIComponent(text)}`;
   }
 
@@ -504,19 +680,16 @@ export default function Admin() {
                   {members.filter((m) => m.status === "active").length}
                 </strong>
               </div>
-
               <div>
                 <small>Total fee due</small>
                 <strong>
                   ₹{due.reduce((s, m) => s + Number(m.due_amount), 0)}
                 </strong>
               </div>
-
               <div>
                 <small>Inventory items</small>
                 <strong>{inventory.length}</strong>
               </div>
-
               <div>
                 <small>Low stock items</small>
                 <strong>
@@ -530,7 +703,6 @@ export default function Admin() {
             </div>
 
             <h2>Fee reminders pending</h2>
-
             {due.length ? (
               due.map((m) => (
                 <p className="listRow" key={m.id}>
@@ -550,50 +722,34 @@ export default function Admin() {
           <>
             <form className="inlineForm" onSubmit={addMember}>
               <h2>Add gym member</h2>
-
               <input
                 required
                 placeholder="Full name"
                 value={memberForm.full_name}
                 onChange={(e) =>
-                  setMemberForm({
-                    ...memberForm,
-                    full_name: e.target.value,
-                  })
+                  setMemberForm({ ...memberForm, full_name: e.target.value })
                 }
               />
-
               <input
                 required
                 type="tel"
                 placeholder="Mobile"
                 value={memberForm.phone}
                 onChange={(e) =>
-                  setMemberForm({
-                    ...memberForm,
-                    phone: e.target.value,
-                  })
+                  setMemberForm({ ...memberForm, phone: e.target.value })
                 }
               />
-
               <input
                 placeholder="Place"
                 value={memberForm.place}
                 onChange={(e) =>
-                  setMemberForm({
-                    ...memberForm,
-                    place: e.target.value,
-                  })
+                  setMemberForm({ ...memberForm, place: e.target.value })
                 }
               />
-
               <select
                 value={memberForm.plan_name}
                 onChange={(e) =>
-                  setMemberForm({
-                    ...memberForm,
-                    plan_name: e.target.value,
-                  })
+                  setMemberForm({ ...memberForm, plan_name: e.target.value })
                 }
               >
                 <option>1 Month</option>
@@ -603,44 +759,31 @@ export default function Admin() {
                 <option>3 Months Transformation</option>
                 <option>6 Months Transformation</option>
               </select>
-
               <input
                 type="number"
                 min="0"
                 placeholder="Plan amount"
                 value={memberForm.plan_amount}
                 onChange={(e) =>
-                  setMemberForm({
-                    ...memberForm,
-                    plan_amount: e.target.value,
-                  })
+                  setMemberForm({ ...memberForm, plan_amount: e.target.value })
                 }
               />
-
               <input
                 type="number"
                 min="0"
                 placeholder="Paid now"
                 value={memberForm.paid_amount}
                 onChange={(e) =>
-                  setMemberForm({
-                    ...memberForm,
-                    paid_amount: e.target.value,
-                  })
+                  setMemberForm({ ...memberForm, paid_amount: e.target.value })
                 }
               />
-
               <input
                 type="date"
                 value={memberForm.expiry_date}
                 onChange={(e) =>
-                  setMemberForm({
-                    ...memberForm,
-                    expiry_date: e.target.value,
-                  })
+                  setMemberForm({ ...memberForm, expiry_date: e.target.value })
                 }
               />
-
               <input
                 type="password"
                 required
@@ -648,13 +791,9 @@ export default function Admin() {
                 placeholder="Member login password (min 8 characters)"
                 value={memberForm.password}
                 onChange={(e) =>
-                  setMemberForm({
-                    ...memberForm,
-                    password: e.target.value,
-                  })
+                  setMemberForm({ ...memberForm, password: e.target.value })
                 }
               />
-
               <button className="goldBtn" disabled={savingMember}>
                 {savingMember ? "CREATING ACCOUNT..." : "ADD MEMBER"}
               </button>
@@ -687,14 +826,10 @@ export default function Admin() {
                   }}
                 >
                   {m.status !== "removed" && (
-                    <button
-                      type="button"
-                      onClick={() => removeMember(m.id)}
-                    >
+                    <button type="button" onClick={() => removeMember(m.id)}>
                       Remove
                     </button>
                   )}
-
                   <button
                     type="button"
                     disabled={deletingMember === m.id}
@@ -742,7 +877,6 @@ export default function Admin() {
                     </option>
                   ))}
               </select>
-
               <button
                 className="goldBtn"
                 disabled={!selectedMember}
@@ -750,7 +884,6 @@ export default function Admin() {
               >
                 CHECK IN
               </button>
-
               <button
                 className="outlineBtn"
                 disabled={!selectedMember}
@@ -788,7 +921,6 @@ export default function Admin() {
                   </option>
                 ))}
               </select>
-
               <input
                 required
                 type="number"
@@ -797,12 +929,10 @@ export default function Admin() {
                 value={payAmount}
                 onChange={(e) => setPayAmount(e.target.value)}
               />
-
               <button className="goldBtn">RECORD PAYMENT</button>
             </form>
 
             <h2>Outstanding dues</h2>
-
             {due.map((m) => (
               <p className="listRow" key={m.id}>
                 {m.full_name} · ₹{m.due_amount} due{" "}
@@ -827,26 +957,18 @@ export default function Admin() {
           <>
             <form className="inlineForm" onSubmit={addItem}>
               <h2>Add stock item</h2>
-
               <input
                 required
                 placeholder="Item name"
                 value={itemForm.item_name}
                 onChange={(e) =>
-                  setItemForm({
-                    ...itemForm,
-                    item_name: e.target.value,
-                  })
+                  setItemForm({ ...itemForm, item_name: e.target.value })
                 }
               />
-
               <select
                 value={itemForm.category}
                 onChange={(e) =>
-                  setItemForm({
-                    ...itemForm,
-                    category: e.target.value,
-                  })
+                  setItemForm({ ...itemForm, category: e.target.value })
                 }
               >
                 <option>Supplement</option>
@@ -854,67 +976,46 @@ export default function Admin() {
                 <option>Equipment</option>
                 <option>Other</option>
               </select>
-
               <input
                 type="number"
                 step="0.001"
                 placeholder="Opening qty"
                 value={itemForm.quantity}
                 onChange={(e) =>
-                  setItemForm({
-                    ...itemForm,
-                    quantity: e.target.value,
-                  })
+                  setItemForm({ ...itemForm, quantity: e.target.value })
                 }
               />
-
               <input
                 placeholder="Unit"
                 value={itemForm.unit}
                 onChange={(e) =>
-                  setItemForm({
-                    ...itemForm,
-                    unit: e.target.value,
-                  })
+                  setItemForm({ ...itemForm, unit: e.target.value })
                 }
               />
-
               <input
                 type="number"
                 placeholder="Buy price"
                 value={itemForm.buy_price}
                 onChange={(e) =>
-                  setItemForm({
-                    ...itemForm,
-                    buy_price: e.target.value,
-                  })
+                  setItemForm({ ...itemForm, buy_price: e.target.value })
                 }
               />
-
               <input
                 type="number"
                 placeholder="Sell price"
                 value={itemForm.sell_price}
                 onChange={(e) =>
-                  setItemForm({
-                    ...itemForm,
-                    sell_price: e.target.value,
-                  })
+                  setItemForm({ ...itemForm, sell_price: e.target.value })
                 }
               />
-
               <input
                 type="number"
                 placeholder="Low stock alert at"
                 value={itemForm.low_stock_at}
                 onChange={(e) =>
-                  setItemForm({
-                    ...itemForm,
-                    low_stock_at: e.target.value,
-                  })
+                  setItemForm({ ...itemForm, low_stock_at: e.target.value })
                 }
               />
-
               <button className="goldBtn">ADD ITEM</button>
             </form>
 
@@ -926,7 +1027,7 @@ export default function Admin() {
                 "Unit",
                 "Buy",
                 "Sell",
-                "Stock movement",
+                "Edit price / Stock movement",
               ]}
               rows={inventory.map((i) => [
                 i.item_name,
@@ -935,14 +1036,25 @@ export default function Admin() {
                 i.unit,
                 `₹${i.buy_price}`,
                 `₹${i.sell_price}`,
-                <>
-                  <button onClick={() => stockMove(i, "in")}>
+                <div
+                  key={i.id}
+                  style={{
+                    display: "flex",
+                    gap: "7px",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                  }}
+                >
+                  <button type="button" onClick={() => editInventoryPrice(i)}>
+                    Edit Price
+                  </button>
+                  <button type="button" onClick={() => stockMove(i, "in")}>
                     Stock In +
-                  </button>{" "}
-                  <button onClick={() => stockMove(i, "out")}>
+                  </button>
+                  <button type="button" onClick={() => stockMove(i, "out")}>
                     Stock Out −
                   </button>
-                </>,
+                </div>,
               ])}
             />
           </>
@@ -952,7 +1064,6 @@ export default function Admin() {
           <>
             <form className="inlineForm" onSubmit={recordConsumption}>
               <h2>Issue item to member</h2>
-
               <select
                 required
                 value={selectedMember}
@@ -965,7 +1076,6 @@ export default function Admin() {
                   </option>
                 ))}
               </select>
-
               <select
                 required
                 value={consumeItem}
@@ -978,7 +1088,6 @@ export default function Admin() {
                   </option>
                 ))}
               </select>
-
               <input
                 type="number"
                 min="0.001"
@@ -987,7 +1096,6 @@ export default function Admin() {
                 onChange={(e) => setConsumeQty(e.target.value)}
                 placeholder="Quantity"
               />
-
               <input
                 type="number"
                 min="0"
@@ -995,7 +1103,6 @@ export default function Admin() {
                 onChange={(e) => setConsumeAmount(e.target.value)}
                 placeholder="Amount charged"
               />
-
               <button className="goldBtn">SAVE MEMBER ISSUE</button>
             </form>
 
@@ -1022,19 +1129,14 @@ export default function Admin() {
           <>
             <form className="inlineForm" onSubmit={addService}>
               <h2>Add website service / product</h2>
-
               <input
                 required
                 placeholder="Name"
                 value={serviceForm.name}
                 onChange={(e) =>
-                  setServiceForm({
-                    ...serviceForm,
-                    name: e.target.value,
-                  })
+                  setServiceForm({ ...serviceForm, name: e.target.value })
                 }
               />
-
               <input
                 placeholder="Description"
                 value={serviceForm.description}
@@ -1045,42 +1147,125 @@ export default function Admin() {
                   })
                 }
               />
-
               <input
                 type="number"
                 placeholder="Price (optional)"
                 value={serviceForm.price}
                 onChange={(e) =>
-                  setServiceForm({
-                    ...serviceForm,
-                    price: e.target.value,
-                  })
+                  setServiceForm({ ...serviceForm, price: e.target.value })
                 }
               />
-
               <button className="goldBtn">ADD SERVICE</button>
             </form>
 
             <DataTable
-              headers={["Name", "Description", "Price", "Active"]}
+              headers={["Name", "Description", "Price", "Active", "Actions"]}
               rows={services.map((s) => [
                 s.name,
                 s.description,
                 s.price === null ? "-" : `₹${s.price}`,
                 String(s.active),
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => editServicePrice(s)}
+                >
+                  Edit Price
+                </button>,
               ])}
             />
-
             <p className="muted">
-              Existing services can be enabled/disabled and edited in the next
-              enhancement; adding and public display are active.
+              Use Edit Price to change an existing service or product price.
+              The public website reads active services from this list.
             </p>
           </>
         )}
 
         {tab === "Settings" && (
           <>
-            <h2>Gym contact</h2>
+            <h2>Membership plan prices</h2>
+            <p className="muted">
+              Yahan change ki hui prices public website ke membership cards
+              par bhi dikhengi. Existing members ki already saved fees change
+              nahi hongi.
+            </p>
+
+            <div className="inlineForm">
+              {membershipPlans.map((plan, index) => (
+                <div
+                  key={`${plan.name}-${index}`}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "minmax(150px, 2fr) minmax(100px, 1fr) auto",
+                    gap: "8px",
+                    alignItems: "center",
+                    width: "100%",
+                  }}
+                >
+                  <input
+                    aria-label={`Plan ${index + 1} name`}
+                    value={plan.name}
+                    onChange={(e) =>
+                      updatePlan(index, "name", e.target.value)
+                    }
+                    placeholder="Plan name"
+                  />
+                  <input
+                    aria-label={`Plan ${index + 1} price`}
+                    type="number"
+                    min="0"
+                    value={String(plan.price)}
+                    onChange={(e) =>
+                      updatePlan(index, "price", e.target.value)
+                    }
+                    placeholder="Price"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removePlan(index)}
+                    style={{
+                      border: "1px solid #b42318",
+                      color: "#b42318",
+                      background: "transparent",
+                      padding: "8px 10px",
+                      borderRadius: "6px",
+                    }}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="inlineForm">
+              <h3>Add a new membership plan</h3>
+              <input
+                placeholder="New plan name"
+                value={newPlanName}
+                onChange={(e) => setNewPlanName(e.target.value)}
+              />
+              <input
+                type="number"
+                min="0"
+                placeholder="New plan price"
+                value={newPlanPrice}
+                onChange={(e) => setNewPlanPrice(e.target.value)}
+              />
+              <button type="button" className="outlineBtn" onClick={addPlan}>
+                ADD PLAN
+              </button>
+            </div>
+
+            <button
+              className="goldBtn"
+              type="button"
+              disabled={savingPlans}
+              onClick={saveMembershipPlans}
+            >
+              {savingPlans ? "SAVING..." : "SAVE MEMBERSHIP PRICES"}
+            </button>
+
+            <h2 style={{ marginTop: "32px" }}>Gym contact</h2>
             <p>
               WhatsApp number is configured using NEXT_PUBLIC_GYM_WHATSAPP in
               Vercel environment variables.
@@ -1109,6 +1294,7 @@ export default function Admin() {
                   attendance,
                   payments,
                   consumption,
+                  membership_plans: membershipPlans,
                   exported_at: new Date().toISOString(),
                 };
 
@@ -1149,7 +1335,6 @@ function DataTable({
             ))}
           </tr>
         </thead>
-
         <tbody>
           {rows.length ? (
             rows.map((r, i) => (
