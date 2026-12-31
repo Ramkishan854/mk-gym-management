@@ -676,3 +676,327 @@
   border-radius: 30px;
   padding: 4px 8px;
 }
+
+/* =========================================
+   MK GYM - MOBILE PREMIUM REDESIGN
+========================================= */
+
+/* Better section spacing */
+.mkSection {
+  padding-top: 65px;
+  padding-bottom: 65px;
+  scroll-margin-top: 90px;
+}
+
+.mkSectionHead {
+  margin-bottom: 30px;
+}
+
+.mkSectionHead h2 {
+  line-height: 1.2;
+  max-width: 100%;
+}
+
+.mkSectionHead p {
+  line-height: 1.7;
+}
+
+/* Premium membership cards */
+.mkCard {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #191e1e, #101313);
+  border: 1px solid #343b3b;
+  min-width: 0;
+}
+
+.mkCard h3 {
+  line-height: 1.4;
+  min-height: 0;
+}
+
+.mkCardIcon {
+  color: #f47721;
+}
+
+/* Price alignment */
+.mkPriceBox {
+  margin: 12px 0 15px;
+}
+
+.mkPrice {
+  font-size: 34px;
+  line-height: 1.15;
+  margin: 0;
+  color: #ff842e;
+  font-weight: 900;
+}
+
+.mkPriceOffer {
+  justify-content: flex-start;
+  gap: 10px;
+  margin-top: 9px;
+}
+
+.mkOldPrice {
+  font-size: 15px;
+  color: #929a97;
+}
+
+.mkDiscount {
+  color: #62c98b;
+  border-color: #62c98b;
+  font-size: 9px;
+  padding: 4px 8px;
+}
+
+.mkCard .mkMuted {
+  flex-grow: 1;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.mkCard .mkButton {
+  margin-top: 20px;
+  min-height: 46px;
+  font-size: 12px;
+}
+
+/* Transformation section */
+.mkTransform {
+  background:
+    radial-gradient(ellipse at top left, #2b1b11, transparent 65%),
+    #0d1010;
+  border-top: 1px solid #49301e;
+  border-bottom: 1px solid #49301e;
+}
+
+.mkTransform .mkSectionHead {
+  padding: 0 8px;
+}
+
+.mkTransform .mkSectionHead h2 {
+  font-size: clamp(29px, 7vw, 42px);
+  overflow-wrap: anywhere;
+}
+
+.mkTransform .mkSectionHead p {
+  max-width: 520px;
+  margin: auto;
+}
+
+/* Floating WhatsApp button */
+.mkFloatWa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 50px;
+  background: #19b966;
+  color: white !important;
+  box-shadow: 0 5px 20px #0008;
+  font-size: 13px;
+  padding: 12px 16px;
+  z-index: 30;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+
+  .mkWrap {
+    width: 90%;
+  }
+
+  .mkSection {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .mkSectionHead {
+    margin-bottom: 25px;
+  }
+
+  .mkSectionHead h2 {
+    font-size: 30px;
+  }
+
+  /* One full-width card per row */
+  .mkCards {
+    grid-template-columns: 1fr !important;
+    gap: 16px;
+  }
+
+  .mkCard {
+    padding: 22px;
+    border-radius: 17px;
+    min-height: 0;
+  }
+
+  .mkCard h3 {
+    font-size: 19px;
+    margin: 12px 0 8px;
+  }
+
+  .mkPrice {
+    font-size: 35px;
+  }
+
+  .mkPriceOffer {
+    justify-content: flex-start;
+  }
+
+  .mkCard .mkMuted {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .mkCard .mkButton {
+    width: 100%;
+    margin-top: 17px;
+    min-height: 48px;
+    font-size: 13px;
+  }
+
+  .mkBest:before {
+    font-size: 8px;
+  }
+
+  /* Transformation images */
+  .mkPhotoCards {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .mkPhotoCard {
+    min-height: 230px;
+    border-radius: 16px;
+  }
+
+  /* Feature cards */
+  .mkFeatures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .mkFeature {
+    padding: 17px 9px;
+  }
+
+  /* Service cards */
+  .mkServiceCard {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 19px 0;
+  }
+
+  .mkServiceCard .mkPriceBox {
+    margin: 0;
+  }
+
+  .mkServiceCard .mkButton {
+    width: 100%;
+  }
+
+  /* Contact area */
+  .mkContactGrid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .mkContactPanel {
+    padding: 21px;
+  }
+
+  .mkContactGrid h2 {
+    font-size: 33px;
+    line-height: 1.2;
+  }
+
+  /* Smaller WhatsApp floating button */
+  .mkFloatWa {
+    width: 50px;
+    height: 50px;
+    padding: 0;
+    border-radius: 50%;
+    right: 12px;
+    bottom: 82px;
+    font-size: 0;
+  }
+
+  .mkFloatWa::after {
+    content: "☎";
+    font-size: 22px;
+    color: white;
+  }
+
+  /* Header */
+  .mkNav {
+    height: 76px;
+    gap: 8px;
+  }
+
+  .mkBrand {
+    font-size: 23px;
+    gap: 9px;
+  }
+
+  .mkBrandMark {
+    width: 42px;
+    height: 42px;
+  }
+
+  .mkMenuButton {
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .mkNavLinks {
+    top: 76px !important;
+    padding: 20px 5%;
+    gap: 18px;
+  }
+
+  /* Bottom navigation */
+  .mkMobileBar {
+    padding-top: 10px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .mkMobileBar a {
+    font-size: 10px;
+    gap: 5px;
+  }
+
+  .mkMobileBar span {
+    font-size: 20px;
+  }
+
+  .mkFooterInner {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+}
+
+/* Very small mobile screens */
+@media (max-width: 360px) {
+  .mkBrand {
+    font-size: 20px;
+  }
+
+  .mkCard {
+    padding: 18px;
+  }
+
+  .mkPrice {
+    font-size: 31px;
+  }
+
+  .mkSectionHead h2 {
+    font-size: 27px;
+  }
+}
