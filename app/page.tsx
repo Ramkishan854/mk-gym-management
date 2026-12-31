@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -21,12 +22,6 @@ const defaultPlans: Plan[] = [
   { name: "3 Months Transformation", price: 2000 },
   { name: "6 Months Transformation", price: 4000 },
 ];
-
-const gymPhotos = {
-  hero: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1200&q=90",
-  training: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=900&q=85",
-  transformation: "https://images.unsplash.com/photo-1534258936925-c58bed479fcb?auto=format&fit=crop&w=900&q=85",
-};
 
 export default function Home() {
   const [plans, setPlans] = useState<Plan[]>(defaultPlans);
@@ -130,7 +125,7 @@ export default function Home() {
             <a href="#products" onClick={() => setMenuOpen(false)}>Products</a>
             <a href="#facilities" onClick={() => setMenuOpen(false)}>Facilities</a>
             <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
-            <a href="/login">Owner Login</a>
+            <a href="/login">Member Login</a>
           </nav>
 
           <button className="mkButton" onClick={() => setJoin(true)}>
@@ -390,7 +385,7 @@ export default function Home() {
             Contact: 7300146231 ·{" "}
             <a href={`https://wa.me/${wa}`}>WhatsApp</a>
           </div>
-          <a href="/login">Owner Login</a>
+          <a href="/login">Member Login</a>
         </div>
       </footer>
 
