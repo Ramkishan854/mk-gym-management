@@ -3,31 +3,25 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { createClient } from "@/lib/supabase-browser";
-
-type GameMode = "solo" | "multi";
 
 type Driver = {
   id: string;
   car: THREE.Group;
   angle: number;
-  radius: number;
+  lane: number;
   speed: number;
-  color: number;
   ai: boolean;
 };
 
 export default function RacePage() {
   const mountRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<any>(null);
-
-  const [mode, setMode] = useState<GameMode>("solo");
-  const [started, setStarted] = useState(false);
-  const [speed, setSpeed] = useState(0);
-  const [lap, setLap] = useState(1);
-  const [status, setStatus] = useState("Ready to race");
-  const [players, setPlayers] = useState(1);
-  const [loading, setLoading] = useState(false);
+  const channelRef = useRef<any>(null);
+  const remoteRef = useRef<Map<string, { angle: number; speed: number }>>(
+    new Map()
+  );
 
   const keys = useRef({
     up: false,
@@ -36,116 +30,13 @@ export default function RacePage() {
     right: false,
   });
 
-  const modeRef = useRef<GameMode>("solo");
-
-  useEffect(() => {
-    modeRef.current = mode;
-  }, [mode]);
-
-  function makeCar(color: number) {
-    const group = new THREE.Group();
-
-    const bodyMaterial = new THREE.MeshStandardMaterial({
-      color,
-      metalness: 0.75,
-      roughness: 0.23,
-    });
-
-    const glassMaterial = new THREE.MeshStandardMaterial({
-      color: 0x101d2b,
-      metalness: 0.8,
-      roughness: 0.12,
-    });
-
-    const body = new THREE.Mesh(
-      new THREE.BoxGeometry(1.75, 0.48, 3.8),
-      bodyMaterial
-    );
-    body.position.y = 0.65;
-    group.add(body);
-
-    const hood = new THREE.Mesh(
-      new THREE.BoxGeometry(1.65, 0.16, 1.15),
-      bodyMaterial
-    );
-    hood.position.set(0, 0.91, -1.15);
-    group.add(hood);
-
-    const cabin = new THREE.Mesh(
-      new THREE.BoxGeometry(1.42, 0.65, 1.75),
-      glassMaterial
-    );
-    cabin.position.set(0, 1.12, 0.25);
-    group.add(cabin);
-
-    const roof = new THREE.Mesh(
-      new THREE.BoxGeometry(1.25, 0.1, 1.2),
-      bodyMaterial
-    );
-    roof.position.set(0, 1.49, 0.3);
-    group.add(roof);
-
-    const wheelMaterial = new THREE.MeshStandardMaterial({
-      color: 0x101010,
-      roughness: 0.85,
-    });
-
-    const rimMaterial = new THREE.MeshStandardMaterial({
-      color: 0xc2c2c2,
-      metalness: 0.9,
-      roughness: 0.2,
-    });
-
-    for (const x of [-0.91, 0.91]) {
-      for (const z of [-1.15, 1.15]) {
-        const wheel = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.39, 0.39, 0.23, 24),
-          wheelMaterial
-        );
-
-        wheel.rotation.z = Math.PI / 2;
-        wheel.position.set(x, 0.4, z);
-        group.add(wheel);
-
-        const rim = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.2, 0.2, 0.24, 20),
-          rimMaterial
-        );
-
-        rim.rotation.z = Math.PI / 2;
-        rim.position.set(x * 1.01, 0.4, z);
-        group.add(rim);
-      }
-    }
-
-    const headlightMaterial = new THREE.MeshBasicMaterial({
-      color: 0xdff5ff,
-    });
-
-    for (const x of [-0.58, 0.58]) {
-      const light = new THREE.Mesh(
-        new THREE.BoxGeometry(0.42, 0.13, 0.08),
-        headlightMaterial
-      );
-      light.position.set(x, 0.73, -1.94);
-      group.add(light);
-    }
-
-    const tailMaterial = new THREE.MeshBasicMaterial({
-      color: 0xff1515,
-    });
-
-    for (const x of [-0.58, 0.58]) {
-      const light = new THREE.Mesh(
-        new THREE.BoxGeometry(0.43, 0.13, 0.08),
-        tailMaterial
-      );
-      light.position.set(x, 0.73, 1.94);
-      group.add(light);
-    }
-
-    return group;
-  }
+  const [mode, setMode] = useState<"solo" | "multi">("solo");
+  const [started, setStarted] = useState(false);
+  const [speed, setSpeed] = useState(0);
+  const [lap, setLap] = useState(0);
+  const [players, setPlayers] = useState(1);
+  const [status, setStatus] = useState("Choose your race mode");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!mountRef.current) return;
@@ -153,276 +44,529 @@ export default function RacePage() {
     const mount = mountRef.current;
     const scene = new THREE.Scene();
 
-    scene.background = new THREE.Color(0x8ca4b4);
-    scene.fog = new THREE.Fog(0x8ca4b4, 45, 150);
+    scene.background = new THREE.Color("#9ab5c3");
+    scene.fog = new THREE.Fog("#9ab5c3", 180, 650);
 
     const camera = new THREE.PerspectiveCamera(
-      65,
+      62,
       mount.clientWidth / mount.clientHeight,
       0.1,
-      300
+      1200
     );
 
-    camera.position.set(0, 7, 12);
+    camera.position.set(0, 9, 20);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: "high-performance",
     });
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
 
     mount.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x48545c, 2));
+    const hemi = new THREE.HemisphereLight(0xdceeff, 0x52634e, 2.1);
+    scene.add(hemi);
 
-    const sunlight = new THREE.DirectionalLight(0xffffff, 3);
-    sunlight.position.set(20, 30, 15);
-    sunlight.castShadow = true;
-    scene.add(sunlight);
+    const sun = new THREE.DirectionalLight(0xfff0d8, 3.5);
+    sun.position.set(-90, 150, 80);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -150;
+    sun.shadow.camera.right = 150;
+    sun.shadow.camera.top = 150;
+    sun.shadow.camera.bottom = -150;
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight(0xaacbff, 1.1);
+    fill.position.set(100, 50, -100);
+    scene.add(fill);
+
+    const trackX = 78;
+    const trackZ = 49;
+    const trackScale = 0.64;
 
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(250, 250),
+      new THREE.PlaneGeometry(1200, 1200),
       new THREE.MeshStandardMaterial({
-        color: 0x385344,
+        color: "#496b54",
         roughness: 1,
       })
     );
 
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.08;
+    ground.position.y = -0.3;
     ground.receiveShadow = true;
     scene.add(ground);
 
+    // Race track
     const road = new THREE.Mesh(
-      new THREE.RingGeometry(17, 27, 128),
+      new THREE.RingGeometry(67, 89, 180),
       new THREE.MeshStandardMaterial({
-        color: 0x282d33,
-        roughness: 0.95,
+        color: "#292e34",
+        roughness: 0.86,
+        metalness: 0.02,
       })
     );
 
     road.rotation.x = -Math.PI / 2;
-    road.position.y = 0.02;
-    road.scale.set(1, 0.68, 1);
+    road.scale.set(1, trackScale, 1);
+    road.position.y = 0.03;
+    road.receiveShadow = true;
     scene.add(road);
 
-    const centerGrass = new THREE.Mesh(
-      new THREE.CircleGeometry(17, 96),
-      new THREE.MeshStandardMaterial({ color: 0x416447 })
+    // Track center grass
+    const innerGrass = new THREE.Mesh(
+      new THREE.CircleGeometry(67, 180),
+      new THREE.MeshStandardMaterial({
+        color: "#416b4d",
+        roughness: 1,
+      })
     );
 
-    centerGrass.rotation.x = -Math.PI / 2;
-    centerGrass.scale.set(1, 0.68, 1);
-    centerGrass.position.y = 0.01;
-    scene.add(centerGrass);
+    innerGrass.rotation.x = -Math.PI / 2;
+    innerGrass.scale.set(1, trackScale, 1);
+    innerGrass.position.y = 0.01;
+    scene.add(innerGrass);
 
-    const trackRadiusX = 22;
-    const trackRadiusZ = 15;
+    // Outer grass island
+    const outerGrass = new THREE.Mesh(
+      new THREE.CircleGeometry(600, 180),
+      new THREE.MeshStandardMaterial({
+        color: "#557b5c",
+        roughness: 1,
+      })
+    );
 
-    const lineMaterial = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-    });
+    outerGrass.rotation.x = -Math.PI / 2;
+    outerGrass.position.y = -0.34;
+    scene.add(outerGrass);
 
-    for (const radius of [17.3, 26.7]) {
+    // Road edge markings
+    function makeTrackLine(radius: number, color: number) {
       const points: THREE.Vector3[] = [];
 
-      for (let i = 0; i <= 128; i++) {
-        const a = (i / 128) * Math.PI * 2;
+      for (let i = 0; i <= 300; i++) {
+        const a = (i / 300) * Math.PI * 2;
         points.push(
           new THREE.Vector3(
-            Math.cos(a) * trackRadiusX * (radius / 22),
-            0.07,
-            Math.sin(a) * trackRadiusZ * (radius / 22)
+            Math.cos(a) * radius,
+            0.12,
+            Math.sin(a) * radius * trackScale
           )
         );
       }
 
       const geometry = new THREE.BufferGeometry().setFromPoints(points);
-      scene.add(new THREE.Line(geometry, lineMaterial));
+      const line = new THREE.Line(
+        geometry,
+        new THREE.LineBasicMaterial({ color })
+      );
+
+      scene.add(line);
+    }
+
+    makeTrackLine(67.5, 0xffffff);
+    makeTrackLine(88.5, 0xffffff);
+    makeTrackLine(78, 0xc6a66b);
+
+    // Kerbs
+    for (let i = 0; i < 180; i++) {
+      const a = (i / 180) * Math.PI * 2;
+
+      if (i % 2 !== 0) continue;
+
+      const curb = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 0.13, 1.1),
+        new THREE.MeshStandardMaterial({
+          color: "#e5e5e5",
+          roughness: 0.8,
+        })
+      );
+
+      curb.position.set(
+        Math.cos(a) * 88,
+        0.12,
+        Math.sin(a) * 88 * trackScale
+      );
+
+      curb.rotation.y = -a;
+      scene.add(curb);
+    }
+
+    // Trackside trees
+    const treeMaterial = new THREE.MeshStandardMaterial({
+      color: "#244c32",
+      roughness: 1,
+    });
+
+    const trunkMaterial = new THREE.MeshStandardMaterial({
+      color: "#59402b",
+    });
+
+    for (let i = 0; i < 85; i++) {
+      const a = (i / 85) * Math.PI * 2;
+      const radius = 110 + (i % 3) * 9;
+
+      const x = Math.cos(a) * radius;
+      const z = Math.sin(a) * radius * trackScale;
+
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.6, 0.9, 5, 8),
+        trunkMaterial
+      );
+
+      trunk.position.set(x, 2.5, z);
+      trunk.castShadow = true;
+      scene.add(trunk);
+
+      const crown = new THREE.Mesh(
+        new THREE.SphereGeometry(4.5 + (i % 3), 10, 8),
+        treeMaterial
+      );
+
+      crown.position.set(x, 7, z);
+      crown.castShadow = true;
+      scene.add(crown);
+    }
+
+    // Start / finish line
+    const finish = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, 0.04, 22),
+      new THREE.MeshStandardMaterial({
+        color: "#f5f5f5",
+        roughness: 0.8,
+      })
+    );
+
+    finish.position.set(trackX, 0.16, 0);
+    scene.add(finish);
+
+    // Grandstands
+    const standMaterial = new THREE.MeshStandardMaterial({
+      color: "#24384b",
+      roughness: 0.85,
+    });
+
+    const seatMaterial = new THREE.MeshStandardMaterial({
+      color: "#c6a66b",
+    });
+
+    const stand = new THREE.Group();
+
+    for (let i = 0; i < 6; i++) {
+      const row = new THREE.Mesh(
+        new THREE.BoxGeometry(36, 1.2, 2.4),
+        i % 2 === 0 ? standMaterial : seatMaterial
+      );
+
+      row.position.set(0, i * 1.2, i * 2.1);
+      stand.add(row);
+    }
+
+    stand.position.set(-5, 0, -105);
+    stand.rotation.y = 0.08;
+    scene.add(stand);
+
+    // Realistic GLB car
+    let carTemplate: THREE.Group | null = null;
+
+    const loader = new GLTFLoader();
+
+    loader.load(
+      "/cars/red-sports-car.glb",
+      (gltf) => {
+        carTemplate = gltf.scene;
+
+        carTemplate.scale.setScalar(2.37);
+
+        const bounds = new THREE.Box3().setFromObject(carTemplate);
+        const center = bounds.getCenter(new THREE.Vector3());
+
+        carTemplate.position.sub(center);
+
+        const newBounds = new THREE.Box3().setFromObject(carTemplate);
+        carTemplate.position.y -= newBounds.min.y;
+
+        carTemplate.traverse((object) => {
+          if (object instanceof THREE.Mesh) {
+            object.castShadow = true;
+            object.receiveShadow = true;
+
+            if (object.material) {
+              const materials = Array.isArray(object.material)
+                ? object.material
+                : [object.material];
+
+              materials.forEach((material) => {
+                if ("envMapIntensity" in material) {
+                  (material as THREE.MeshStandardMaterial).envMapIntensity = 1.4;
+                }
+              });
+            }
+          }
+        });
+
+        drivers.forEach((driver) => {
+          const model = carTemplate!.clone(true);
+          driver.car.add(model);
+        });
+
+        setStatus("Sports car loaded. Ready to race!");
+      },
+      undefined,
+      () => {
+        setStatus("Car model load nahi hua. Check public/cars folder.");
+      }
+    );
+
+    function createCar(): THREE.Group {
+      const group = new THREE.Group();
+
+      const shadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(5.8, 9),
+        new THREE.MeshBasicMaterial({
+          color: 0x101010,
+          transparent: true,
+          opacity: 0.25,
+        })
+      );
+
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = 0.03;
+      group.add(shadow);
+
+      if (carTemplate) {
+        group.add(carTemplate.clone(true));
+      }
+
+      return group;
     }
 
     const drivers: Driver[] = [];
 
-    const mainCar = makeCar(0xd9d9d9);
-    scene.add(mainCar);
-
-    drivers.push({
-      id: "you",
-      car: mainCar,
-      angle: 0,
-      radius: 22,
-      speed: 0,
-      color: 0xd9d9d9,
-      ai: false,
-    });
-
-    const aiColors = [0xc6a66b, 0x1677dd, 0x27a36a];
-
-    aiColors.forEach((color, index) => {
-      const car = makeCar(color);
+    function addDriver(
+      id: string,
+      angle: number,
+      lane: number,
+      ai: boolean
+    ) {
+      const car = createCar();
       scene.add(car);
 
-      drivers.push({
-        id: `ai-${index}`,
+      const driver: Driver = {
+        id,
         car,
-        angle: -0.25 - index * 0.12,
-        radius: 22 + (index - 1) * 2.3,
-        speed: 0.35 + Math.random() * 0.12,
-        color,
-        ai: true,
-      });
-    });
+        angle,
+        lane,
+        speed: ai ? 35 + Math.random() * 12 : 0,
+        ai,
+      };
 
-    function positionCar(driver: Driver) {
-      const x = Math.cos(driver.angle) * trackRadiusX;
-      const z = Math.sin(driver.angle) * trackRadiusZ;
+      drivers.push(driver);
+
+      if (carTemplate) {
+        car.add(carTemplate.clone(true));
+      }
+
+      return driver;
+    }
+
+    const player = addDriver("you", -Math.PI / 2, 78, false);
+
+    // AI opponents for solo racing
+    const aiDrivers = [
+      addDriver("ai-1", -Math.PI / 2 - 0.12, 73, true),
+      addDriver("ai-2", -Math.PI / 2 - 0.25, 81, true),
+      addDriver("ai-3", -Math.PI / 2 - 0.38, 76, true),
+    ];
+
+    function placeCar(driver: Driver) {
+      const a = driver.angle;
+
+      const x = Math.cos(a) * driver.lane;
+      const z = Math.sin(a) * driver.lane * trackScale;
 
       driver.car.position.set(x, 0, z);
 
-      driver.car.rotation.y =
-        -driver.angle + Math.PI / 2;
+      const tangentX = -Math.sin(a);
+      const tangentZ = Math.cos(a) * trackScale;
+
+      driver.car.rotation.y = Math.atan2(-tangentX, -tangentZ);
     }
 
-    drivers.forEach(positionCar);
+    drivers.forEach(placeCar);
 
     const clock = new THREE.Clock();
 
-    let frame = 0;
     let animationId = 0;
+    let disposed = false;
     let currentSpeed = 0;
     let steering = 0;
-    let previousAngle = 0;
-    let lastLapTime = 0;
-    let disposed = false;
+    let lapAngle = player.angle;
+    let lapCount = 0;
+    let lastUiUpdate = 0;
+    let lastBroadcast = 0;
 
-    const resize = () => {
-      if (!mount.clientWidth || !mount.clientHeight) return;
-
-      camera.aspect = mount.clientWidth / mount.clientHeight;
-      camera.updateProjectionMatrix();
-
-      renderer.setSize(mount.clientWidth, mount.clientHeight);
-    };
-
-    window.addEventListener("resize", resize);
+    const remoteCars = new Map<string, Driver>();
 
     function animate() {
       if (disposed) return;
 
       animationId = requestAnimationFrame(animate);
 
-      const delta = Math.min(clock.getDelta(), 0.04);
-      const player = drivers[0];
-
+      const delta = Math.min(clock.getDelta(), 0.035);
       const control = keys.current;
 
-      if (startedRef.current) {
-        if (control.up) currentSpeed += 0.85 * delta;
-        else currentSpeed -= 0.4 * delta;
+      if (gameRef.current?.started) {
+        if (control.up) currentSpeed += 24 * delta;
+        else currentSpeed -= 7 * delta;
 
-        if (control.down) currentSpeed -= 1.2 * delta;
+        if (control.down) currentSpeed -= 34 * delta;
 
-        currentSpeed = THREE.MathUtils.clamp(
-          currentSpeed,
-          -0.25,
-          1.65
-        );
+        currentSpeed = THREE.MathUtils.clamp(currentSpeed, 0, 72);
 
         const steerInput =
-          (control.left ? 1 : 0) -
-          (control.right ? 1 : 0);
+          (control.left ? 1 : 0) - (control.right ? 1 : 0);
 
         steering = THREE.MathUtils.lerp(
           steering,
           steerInput,
-          4 * delta
+          4.5 * delta
         );
 
-        player.angle +=
-          (currentSpeed / 22) * delta * 4.2;
+        player.angle += (currentSpeed / trackX) * delta;
+        player.lane += steering * currentSpeed * 0.025 * delta;
 
-        player.angle +=
-          steering * currentSpeed * delta * 0.045;
+        player.lane = THREE.MathUtils.clamp(player.lane, 70, 86);
 
-        const trackPosition = player.angle;
+        placeCar(player);
 
-        if (
-          trackPosition - previousAngle > Math.PI * 1.8 &&
-          performance.now() - lastLapTime > 3000
-        ) {
-          lastLapTime = performance.now();
-          setLap((value) => value + 1);
+        if (player.angle - lapAngle >= Math.PI * 2) {
+          lapAngle += Math.PI * 2;
+          lapCount += 1;
+          setLap(lapCount);
         }
 
-        previousAngle = trackPosition;
-        player.radius = THREE.MathUtils.clamp(
-          player.radius,
-          19,
-          25
+        // Solo AI
+        if (mode === "solo") {
+          aiDrivers.forEach((driver, index) => {
+            driver.angle +=
+              (driver.speed / trackX) * delta;
+
+            driver.lane = [73, 81, 76][index];
+
+            placeCar(driver);
+          });
+        }
+
+        // Multiplayer remote cars
+        if (mode === "multi") {
+          remoteRef.current.forEach((data, id) => {
+            let remote = remoteCars.get(id);
+
+            if (!remote) {
+              remote = addDriver(id, data.angle, 74, false);
+              remoteCars.set(id, remote);
+            }
+
+            remote.angle = THREE.MathUtils.lerp(
+              remote.angle,
+              data.angle,
+              0.2
+            );
+
+            remote.speed = data.speed;
+            placeCar(remote);
+          });
+        }
+
+        // Chase camera
+        const a = player.angle;
+
+        const forwardX = -Math.sin(a);
+        const forwardZ = Math.cos(a) * trackScale;
+
+        const cameraTarget = new THREE.Vector3(
+          player.car.position.x - forwardX * 17,
+          8.5,
+          player.car.position.z - forwardZ * 17
         );
 
-        positionCar(player);
-
-        const cameraOffset = new THREE.Vector3(
-          Math.sin(player.angle) * 10,
-          6,
-          Math.cos(player.angle) * 10
-        );
-
-        const desiredCamera = player.car.position
-          .clone()
-          .add(cameraOffset);
-
-        camera.position.lerp(desiredCamera, 3 * delta);
+        camera.position.lerp(cameraTarget, 3.2 * delta);
 
         camera.lookAt(
-          player.car.position.x,
-          0.8,
-          player.car.position.z
+          player.car.position.x + forwardX * 7,
+          1.5,
+          player.car.position.z + forwardZ * 7
         );
 
-        drivers.forEach((driver, index) => {
-          if (!driver.ai) return;
+        const now = performance.now();
 
-          driver.angle +=
-            driver.speed * delta * 0.18;
+        if (now - lastUiUpdate > 150) {
+          setSpeed(Math.round(currentSpeed * 3.6));
+          lastUiUpdate = now;
+        }
 
-          positionCar(driver);
-        });
-      }
+        if (
+          mode === "multi" &&
+          channelRef.current &&
+          now - lastBroadcast > 120
+        ) {
+          channelRef.current.send({
+            type: "broadcast",
+            event: "drive",
+            payload: {
+              id: gameRef.current.userId,
+              angle: player.angle,
+              speed: currentSpeed,
+            },
+          });
 
-      frame++;
-
-      if (frame % 8 === 0) {
-        setSpeed(Math.round(Math.abs(currentSpeed) * 190));
+          lastBroadcast = now;
+        }
       }
 
       renderer.render(scene, camera);
     }
 
-    const startedRefValue = () => startedRef.current;
-    const startedRef = { current: started };
-
     gameRef.current = {
-      scene,
-      renderer,
-      drivers,
+      started: false,
+      userId: null,
       start() {
-        startedRef.current = true;
+        this.started = true;
       },
     };
 
     animate();
 
+    function resize() {
+      if (!mount.clientWidth || !mount.clientHeight) return;
+
+      camera.aspect = mount.clientWidth / mount.clientHeight;
+      camera.updateProjectionMatrix();
+
+      renderer.setSize(mount.clientWidth, mount.clientHeight);
+    }
+
+    window.addEventListener("resize", resize);
+
     return () => {
       disposed = true;
+
       cancelAnimationFrame(animationId);
       window.removeEventListener("resize", resize);
+
+      if (channelRef.current) {
+        createClient().removeChannel(channelRef.current);
+        channelRef.current = null;
+      }
 
       renderer.dispose();
 
@@ -448,7 +592,7 @@ export default function RacePage() {
     };
   }, []);
 
-  const startGame = async () => {
+  async function startRace() {
     setLoading(true);
 
     if (mode === "multi") {
@@ -465,40 +609,58 @@ export default function RacePage() {
           return;
         }
 
+        if (channelRef.current) {
+          await supabase.removeChannel(channelRef.current);
+        }
+
         const channel = supabase.channel("mk-gym-race-room", {
           config: {
             presence: { key: user.id },
-            broadcast: { self: true },
+            broadcast: { self: false },
           },
         });
 
-        channel.subscribe((state) => {
+        channel.on("broadcast", { event: "drive" }, ({ payload }) => {
+          if (payload?.id && payload.id !== user.id) {
+            remoteRef.current.set(payload.id, {
+              angle: payload.angle,
+              speed: payload.speed,
+            });
+          }
+        });
+
+        channel.on("presence", { event: "sync" }, () => {
+          const state = channel.presenceState();
+          setPlayers(Object.keys(state).length);
+        });
+
+        channel.subscribe(async (state) => {
           if (state === "SUBSCRIBED") {
-            channel.track({
+            await channel.track({
               userId: user.id,
               joinedAt: Date.now(),
             });
 
             setStatus("Multiplayer room connected");
-            setPlayers(2);
+            gameRef.current.userId = user.id;
+            gameRef.current.start();
+            setStarted(true);
           }
         });
 
-        gameRef.current.channel = channel;
+        channelRef.current = channel;
       } catch {
         setStatus("Multiplayer connection failed.");
-        setLoading(false);
-        return;
       }
     } else {
       setStatus("Solo race started");
       setPlayers(1);
+      gameRef.current?.start();
+      setStarted(true);
     }
 
-    gameRef.current?.start();
-    setStarted(true);
     setLoading(false);
-  };
+  }
 
   useEffect(() => {
     const keyMap: Record<string, keyof typeof keys.current> = {
@@ -536,12 +698,12 @@ export default function RacePage() {
     };
   }, []);
 
-  const hold = (
+  function hold(
     key: keyof typeof keys.current,
     value: boolean
-  ) => {
+  ) {
     keys.current[key] = value;
-  };
+  }
 
   return (
     <main className="racePage">
@@ -558,49 +720,47 @@ export default function RacePage() {
         .racePage {
           min-height: 100vh;
           background: #101820;
-          color: white;
+          color: #fff;
           font-family: Arial, sans-serif;
           overflow: hidden;
         }
 
         .raceHeader {
-          height: 65px;
-          padding: 0 18px;
           display: flex;
-          justify-content: space-between;
           align-items: center;
+          justify-content: space-between;
+          padding: 14px 20px;
           background: #101c2c;
           border-bottom: 1px solid #344456;
         }
 
         .raceLogo {
-          font-size: 23px;
-          font-weight: 900;
           color: #c6a66b;
+          font-size: 22px;
+          font-weight: 900;
           letter-spacing: 2px;
         }
 
         .raceBack {
-          color: white;
+          color: #f3efe6;
           text-decoration: none;
           font-size: 13px;
         }
 
         .raceMenu {
-          padding: 14px;
           display: flex;
-          gap: 10px;
           justify-content: center;
-          flex-wrap: wrap;
+          gap: 10px;
+          padding: 14px;
         }
 
         .raceMenu button {
-          background: #1c3043;
-          border: 1px solid #c6a66b;
-          border-radius: 8px;
           padding: 12px 22px;
+          border: 1px solid #c6a66b;
+          border-radius: 9px;
+          background: #1c3043;
           color: white;
-          font-weight: bold;
+          font-weight: 800;
         }
 
         .raceMenu button.active {
@@ -612,70 +772,74 @@ export default function RacePage() {
           display: flex;
           justify-content: center;
           gap: 12px;
-          padding: 8px;
+          padding: 10px;
         }
 
         .raceStat {
+          min-width: 95px;
+          padding: 12px 16px;
+          text-align: center;
           background: #1c3043;
           border: 1px solid #344456;
-          border-radius: 9px;
-          min-width: 95px;
-          padding: 10px;
-          text-align: center;
+          border-radius: 13px;
         }
 
         .raceStat small {
           display: block;
-          color: #a9b8c5;
-          font-size: 10px;
-          margin-bottom: 5px;
+          color: #b5c1ce;
+          font-size: 11px;
+          margin-bottom: 6px;
         }
 
         .raceStat strong {
-          font-size: 20px;
           color: #c6a66b;
+          font-size: 25px;
         }
 
         .raceCanvas {
+          height: min(66vh, 720px);
+          min-height: 370px;
           width: 100%;
-          height: min(63vh, 580px);
-          min-height: 330px;
-          position: relative;
           overflow: hidden;
         }
 
         .raceCanvas canvas {
-          display: block;
           width: 100%;
           height: 100%;
+          display: block;
         }
 
         .raceStatus {
           text-align: center;
           color: #c6a66b;
-          font-size: 12px;
-          padding: 10px;
+          padding: 12px;
+          font-size: 13px;
         }
 
         .startButton {
           display: block;
-          margin: 8px auto 15px;
+          margin: 8px auto 14px;
+          padding: 15px 45px;
           background: #c6a66b;
           color: #101820;
-          font-weight: 900;
           border: none;
-          border-radius: 8px;
-          padding: 15px 40px;
+          border-radius: 10px;
           font-size: 16px;
+          font-weight: 900;
+        }
+
+        .startButton:disabled {
+          opacity: 0.6;
         }
 
         .raceControls {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          padding: 12px 24px 28px;
-          max-width: 500px;
+          gap: 20px;
+          max-width: 550px;
           margin: auto;
+          padding: 10px 20px 28px;
         }
 
         .controlGroup {
@@ -684,13 +848,13 @@ export default function RacePage() {
         }
 
         .controlButton {
-          width: 65px;
-          height: 65px;
+          width: 68px;
+          height: 68px;
           border: 1px solid #c6a66b;
           border-radius: 15px;
           background: #1c3043;
           color: white;
-          font-size: 24px;
+          font-size: 25px;
           touch-action: none;
           user-select: none;
         }
@@ -700,16 +864,35 @@ export default function RacePage() {
           color: #101820;
         }
 
-        @media (min-width: 850px) {
+        @media (min-width: 900px) {
           .raceCanvas {
-            height: 580px;
+            height: 650px;
+          }
+        }
+
+        @media (max-width: 420px) {
+          .raceStat {
+            min-width: 82px;
+            padding: 10px;
+          }
+
+          .raceControls {
+            padding-left: 12px;
+            padding-right: 12px;
+          }
+
+          .controlButton {
+            width: 59px;
+            height: 62px;
           }
         }
       `}</style>
 
       <header className="raceHeader">
         <div className="raceLogo">MK RACING</div>
-        <a className="raceBack" href="/">← BACK TO GYM</a>
+        <a href="/" className="raceBack">
+          ← BACK TO GYM
+        </a>
       </header>
 
       {!started && (
@@ -755,7 +938,7 @@ export default function RacePage() {
       {!started && (
         <button
           className="startButton"
-          onClick={startGame}
+          onClick={startRace}
           disabled={loading}
         >
           {loading ? "CONNECTING..." : "START RACE"}
