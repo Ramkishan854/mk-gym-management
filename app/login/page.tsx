@@ -5,7 +5,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase-browser";
 
 export default function Login() {
-  const [mode, setMode] = useState<"admin" | "member">("admin");
+  const [mode, setMode] = useState<"admin" | "member">("member");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
