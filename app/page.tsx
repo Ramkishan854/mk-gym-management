@@ -23,6 +23,37 @@ const defaultPlans: Plan[] = [
   { name: "6 Months Transformation", price: 4000 },
 ];
 
+// Crossed price: actual price se 20% zyada, nearest Rs. 10 tak round up.
+function getCrossedPrice(price: number) {
+  return Math.ceil((Number(price) * 1.2) / 10) * 10;
+}
+
+function formatPrice(price: number) {
+  return `₹${Number(price).toLocaleString("en-IN")}`;
+}
+
+function PriceDisplay({ price }: { price: number }) {
+  const actualPrice = Number(price);
+  const crossedPrice = getCrossedPrice(actualPrice);
+
+  return (
+    <div className="mkPriceBox">
+      <div className="mkPrice">
+        {formatPrice(actualPrice)}
+      </div>
+
+      <div className="mkPriceOffer">
+        <span className="mkOldPrice">
+          {formatPrice(crossedPrice)}
+        </span>
+        <span className="mkDiscount">
+          SPECIAL PRICE
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const [plans, setPlans] = useState<Plan[]>(defaultPlans);
   const [services, setServices] = useState<Service[]>([]);
@@ -196,12 +227,13 @@ export default function Home() {
               >
                 <div className="mkCardIcon">✦</div>
                 <h3>{p.name}</h3>
-                <div className="mkPrice">
-                  ₹{Number(p.price).toLocaleString("en-IN")}
-                </div>
+
+                <PriceDisplay price={p.price} />
+
                 <p className="mkMuted">
                   Gym membership plan. Contact us for details.
                 </p>
+
                 <button
                   className="mkButton"
                   onClick={() => selectPlan(p.name)}
@@ -228,12 +260,13 @@ export default function Home() {
                 <article className="mkCard" key={p.name}>
                   <div className="mkCardIcon">🏋️</div>
                   <h3>{p.name}</h3>
-                  <div className="mkPrice">
-                    ₹{Number(p.price).toLocaleString("en-IN")}
-                  </div>
+
+                  <PriceDisplay price={p.price} />
+
                   <p className="mkMuted">
                     Focused training plan. Ask our team for more details.
                   </p>
+
                   <button
                     className="mkButton"
                     onClick={() => selectPlan(p.name)}
@@ -325,9 +358,7 @@ export default function Home() {
                 </div>
 
                 {s.price !== null && s.price !== undefined && (
-                  <strong>
-                    ₹{Number(s.price).toLocaleString("en-IN")}
-                  </strong>
+                  <PriceDisplay price={s.price} />
                 )}
 
                 <button
@@ -461,7 +492,7 @@ export default function Home() {
             >
               {plans.map((p) => (
                 <option key={p.name} value={p.name}>
-                  {p.name} - ₹{Number(p.price).toLocaleString("en-IN")}
+                  {p.name} - {formatPrice(p.price)}
                 </option>
               ))}
             </select>
