@@ -136,10 +136,10 @@ export default function Home() {
       <header className="mkTop">
         <div className="mkWrap mkNav">
           <a
-            href="/race"
+            href="#home"
             className="mkBrand"
-            aria-label="Play MK Gym Racing"
-            title="Play MK Gym Racing"
+            aria-label="MK Gym Home"
+            title="MK Gym Home"
           >
             <span className="mkBrandMark">MK</span>
             <span>
